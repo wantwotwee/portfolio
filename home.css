@@ -64,7 +64,7 @@
 }
 
 @media (max-width: 760px), (max-width: 1024px) and (hover: none) and (pointer: coarse) {
-  .animated .stage::after { height: 240vh; height: 240svh; }
+  .animated .stage::after { height: 360vh; height: 360svh; }
   .animated .art { width: 100%; height: 100vh; height: 100dvh; aspect-ratio: auto; }
   .animated .mobile-tour-footer {
     position: absolute;

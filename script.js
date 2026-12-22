@@ -20,7 +20,7 @@ function frameMobileShot(x,y,zoom){
 
 const tourCaption=byId('tour-caption');
 
-function placeCaption(effect,name){
+function placeCaption(effect,name,offset=0){
  if(tourCaption.textContent!==name) tourCaption.textContent=name;
  tourCaption.hidden=!effect;
  if(!effect) return;
@@ -31,7 +31,7 @@ function placeCaption(effect,name){
  const inset=tourCaption.offsetWidth/2+margin;
  const center=bounds.left+bounds.width/2-frame.left;
  const left=Math.max(inset,Math.min(frame.width-inset,center));
- const top=Math.max(margin,Math.min(frame.height-tourCaption.offsetHeight-margin,bounds.bottom-frame.top+margin));
+ const top=Math.max(margin,Math.min(frame.height-tourCaption.offsetHeight-margin,bounds.bottom-frame.top+margin+offset));
  tourCaption.style.left=left+'px';
  tourCaption.style.top=top+'px';
 }
@@ -66,7 +66,7 @@ function draw(p){
 
  if(mobileTour.matches){
    if(watchActive) placeCaption(byId('glint'),'Mokosh Threads');
-   else if(kittenActive) placeCaption(byId('eye'),'Unemployed Kittens');
+   else if(kittenActive) placeCaption(byId('eye'),'Unemployed Kittens',38);
    else if(planeActive) placeCaption(document.querySelector('#plane > image'),'Expirius Hair Transplant');
    else placeCaption(null,'');
  }
