@@ -5,7 +5,6 @@ const keyframes=[[0,768,512,1],[.19,285,696,1.40],[.29,285,696,1.40],[.46,755,76
 function ease(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
 function ramp(p,a,b){return ease((p-a)/(b-a))}
 function draw(p){
- if(reduced.matches) p=0;
  const i=keyframes.findIndex((f,i)=>i>0 && p<=f[0]);
  const a=keyframes[i-1], b=keyframes[i], mix=ramp(p,a[0],b[0]);
  const val=j=>a[j]+(b[j]-a[j])*mix;
@@ -35,6 +34,7 @@ const stage=tour.querySelector('.stage');
 const spots=[...tour.querySelectorAll('.spots a')];
 const anchors=[285,755,1282];
 const compact=matchMedia('(max-width:760px), (max-height:539px)');
+const touch=matchMedia('(hover: none) and (pointer: coarse)');
 const workbench=tour.querySelector('.workbench');
 let ready=false,visible=false,queued=false;
 function refresh(){
@@ -50,15 +50,34 @@ function refresh(){
  });
 }
 function configure(){
- tour.classList.toggle('animated',ready && !reduced.matches);
+ tour.classList.toggle('animated',ready && (!reduced.matches || compact.matches || touch.matches));
  refresh();
 }
-new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;refresh()}).observe(tour);
-reduced.addEventListener('change',configure);
+if ('IntersectionObserver' in window) {
+ new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;refresh()}).observe(tour);
+} else {
+ visible=true;
+}
+for (const query of [reduced, compact, touch]) {
+ if (query.addEventListener) query.addEventListener('change',configure);
+ else query.addListener(configure);
+}
 addEventListener('scroll',refresh,{passive:true});
 addEventListener('resize',refresh);
-Promise.all([...stage.querySelectorAll('svg image')].map(layer=>{
- const image=new Image();
- image.src=layer.getAttribute('href');
- return image.decode();
-})).then(()=>{ready=true;configure()}).catch(()=>{});
+
+function loadArtwork(layer) {
+ return new Promise((resolve,reject)=>{
+   const image=new Image();
+   image.onload=resolve;
+   image.onerror=reject;
+   image.src=layer.getAttribute('href');
+ });
+}
+
+// The base scene can animate even if an optional effect image fails.
+for (const effect of [byId('eye'),byId('flight')]) {
+ const layers=effect.matches('image') ? [effect] : [...effect.querySelectorAll('image')];
+ effect.style.visibility='hidden';
+ Promise.all(layers.map(loadArtwork)).then(()=>{effect.style.visibility='';}).catch(()=>{});
+}
+loadArtwork(stage.querySelector('#scene > image')).then(()=>{ready=true;configure()}).catch(()=>{});

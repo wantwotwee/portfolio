@@ -9,7 +9,7 @@
 @media (max-width: 760px), (max-height: 539px) {
   .tour.animated { height: auto; }
   .animated .stage { position: relative; height: auto; overflow: visible; }
-  .animated .stage::after { content: ""; display: block; height: 115svh; }
+  .animated .stage::after { content: ""; display: block; height: 115vh; height: 115svh; }
   .animated .copy { position: static; pointer-events: auto; }
   .animated .workbench { position: sticky; top: 0; display: block; background: var(--bg); }
   .animated .art { position: relative; width: min(100%, 105svh); height: auto; aspect-ratio: 3 / 2; margin: auto; overflow: hidden; }
