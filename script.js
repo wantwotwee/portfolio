@@ -33,7 +33,7 @@ const tour=document.querySelector('.tour');
 const stage=tour.querySelector('.stage');
 const spots=[...tour.querySelectorAll('.spots a')];
 const anchors=[285,755,1282];
-const compact=matchMedia('(max-width:760px), (max-height:539px)');
+const compact=matchMedia('(max-width:760px), (max-height:539px), (max-width:1024px) and (hover:none) and (pointer:coarse)');
 const touch=matchMedia('(hover: none) and (pointer: coarse)');
 const workbench=tour.querySelector('.workbench');
 let ready=false,visible=false,queued=false;
