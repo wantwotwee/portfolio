@@ -41,31 +41,6 @@ A generative-AI storytelling project that transforms myths and legends from arou
 
 No frameworks or build tools are required.
 
-## Adding More Projects
+## Editing the homepage
 
-Project information is stored inside `projects.js`.
-
-To add another project:
-
-1. Open `projects.js`.
-2. Copy one of the existing project objects.
-3. Update its title, description, category, tags, image and link.
-4. Add the corresponding image to the `assets` folder.
-5. Commit the changes to GitHub.
-
-The new project will automatically appear on the portfolio page.
-
-## Project Structure
-
-```text
-├── index.html
-├── style.css
-├── base-fix.css
-├── script.js
-├── projects.js
-├── README.md
-├── .nojekyll
-└── assets
-    ├── mokosh-threads.webp
-    ├── unemployed-kittens.webp
-    └── mokosh-myths.webp
+The three project cards and their workbench links are HTML in `index.html`, so they remain available when JavaScript is disabled. Keep the destinations in both locations in sync. The homepage uses `home.css`, the camera and effects in `script.js`, and the images in `assets/workbench/`. The Gen AI archive and Digital Guides catalog retain their own project data.

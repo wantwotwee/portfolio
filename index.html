@@ -1,80 +1,22 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Wan Ariff — Singapore-based multidisciplinary creator building brands, stories, objects and unusual internet ideas.">
-  <meta name="theme-color" content="#07100e">
-  <title>Wan Ariff — Creative Projects</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="base-fix.css">
-  <script src="projects.js" defer></script>
-  <script src="script.js" defer></script>
-</head>
-<body>
-  <div class="grain" aria-hidden="true"></div>
-  <div class="mist mist-a" data-depth=".08" aria-hidden="true"></div>
-  <div class="mist mist-b" data-depth=".14" aria-hidden="true"></div>
-  <div class="embers" aria-hidden="true"></div>
-  <div class="progress" aria-hidden="true"><span></span></div>
-
-  <header class="site-header">
-    <a class="brand" href="#top" aria-label="Wan Ariff, home">WAN ARIFF</a>
-    <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false"><span></span><span></span></button>
-    <nav aria-label="Main navigation">
-      <a href="#projects">All Projects</a>
-      <a href="https://wantwotwee.com/gen-ai/">Gen AI Projects</a>
-      <a href="https://wantwotwee.com/digitalguides/">Digital Guides</a>
-      <a href="#about">About</a>
-      <a href="#contact">Contact</a>
-    </nav>
-  </header>
-
-  <main id="top">
-    <section class="hero section-shell" aria-labelledby="hero-title">
-      <div class="hero-copy reveal">
-        <p class="eyebrow">Singapore · Multidisciplinary creator</p>
-        <h1 id="hero-title">Wantwotwee.</h1>
-        <p class="hero-intro">I’m a Singapore-based creator & entrepreneur.</p>
-        <a class="button" href="#projects"><span>Explore my work</span><i aria-hidden="true">↓</i></a>
-      </div>
-      <div class="hero-archive" aria-hidden="true">
-        <figure class="archive-frame frame-main" data-depth=".1"><img src="assets/kitten-worlds.png" alt=""></figure>
-        <figure class="archive-frame frame-kitten" data-depth=".18"><img src="assets/wanariff.jpg" alt=""></figure>
-        <figure class="archive-frame frame-myth" data-depth=".12"><img src="assets/mokosh-threads.webp" alt=""></figure>
-        <div class="archive-sigil">✦</div>
-      </div>
-      <p class="scroll-note">Scroll to enter the archive <span>01—03</span></p>
-    </section>
-
-    <section id="projects" class="projects" aria-labelledby="projects-title">
-      <div class="projects-heading section-shell reveal">
-        <p class="eyebrow">Selected work</p>
-        <h2 id="projects-title">Projects in progress ↓</h2>
-      </div>
-      <div id="project-list"></div>
-    </section>
-
-    <section class="future section-shell reveal" id="future">
-      <p class="section-index">Open shelf · ∞</p>
-      <div class="future-card">
-        <span class="future-mark">+</span>
-        <div><p class="eyebrow">The archive keeps growing</p><h2>Something new is taking shape.</h2><p>This portfolio is designed to expand. New experiments, ventures and stories will appear here as they become real.</p></div>
-      </div>
-    </section>
-
-   <section class="contact section-shell" id="contact">
-  <p class="eyebrow reveal">Want to collaborate?</p>
-  <h2 class="reveal">Let’s make something<br><em>worth remembering.</em></h2>
-  <a class="contact-link reveal" href="https://wa.me/6589202646" target="_blank" rel="noopener noreferrer">
-    Contact Me <span>↗</span>
-  </a>
-</section>
-  </main>
-
-  <footer class="site-footer section-shell"><span>© <span id="year"></span> Wan Ariff</span><a href="#top">Back to the entrance ↑</a></footer>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wan Ariff — Creative Projects</title><meta name="description" content="Explore Wan Ariff’s ongoing projects and illustrated build guides.">
+<link rel="stylesheet" href="home.css"><script defer src="script.js"></script></head><body>
+<header><a class="brand" href="#top">WAN ARIFF</a><nav aria-label="Main navigation"><a href="#projects">Projects</a><a href="#guides">Guides</a><a href="#contact">Contact</a></nav></header>
+<main id="top"><section class="tour" aria-labelledby="heading"><div class="stage">
+<div class="copy"><h1 id="heading">Explore what<br>I’m building.</h1><p>Three ongoing projects, and guides to how I built them.</p>
+<div class="actions"><a class="button primary" href="#projects">Explore projects</a><a class="button" href="#guides">Browse guides</a></div></div>
+<div class="art"><picture><source media="(max-width: 760px)" srcset="assets/workbench/workbench-small.webp"><img src="assets/workbench/workbench.webp" width="1536" height="1024" alt="A Vostok watch, sleeping green kitten and travel itinerary on a lamplit workbench" fetchpriority="high"></picture><svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 1536 1024" role="img" aria-label="A Vostok watch, sleeping alien kitten and itinerary on a wooden workbench">
+<defs><radialGradient id="glow" cx=".38" cy=".18" r=".88"><stop stop-color="#fff2ad" stop-opacity=".9"/><stop offset=".44" stop-color="#fbd886" stop-opacity=".24"/><stop offset="1" stop-color="#e6a84a" stop-opacity="0"/></radialGradient></defs>
+<g id="scene">
+<image href="assets/workbench/workbench.webp" width="1536" height="1024"/>
+<ellipse id="glint" cx="285" cy="696" rx="80" ry="96" transform="rotate(-27 285 696)" fill="url(#glow)" opacity="0"/>
+<image id="eye" href="assets/workbench/motion/peek.png" x="737" y="743" width="94" height="62" opacity="0"/>
+<g id="flight" opacity="0"><image href="assets/workbench/motion/map-paper.png" x="1244" y="680" width="76" height="55"/>
+<image id="plane" href="assets/workbench/motion/plane.png" x="1256" y="692" width="53" height="33"/></g>
+</g></svg></div>
+<nav class="spots" aria-label="Visit a project"><a href="https://mokoshthreads.com/">Mokosh Threads <span aria-hidden="true">↗</span></a><a href="https://unemployedkittens.com/">Unemployed Kittens <span aria-hidden="true">↗</span></a><a href="https://expiriushairtransplant.com/">Expirius Hair Transplant <span aria-hidden="true">↗</span></a></nav></div></section>
+<section id="projects" class="section"><h2>Ongoing projects</h2><div class="cards"><a class="card" href="https://mokoshthreads.com/"><img src="assets/workbench/mokosh-threads.webp" width="520" height="398" loading="lazy" alt=""><div><small>E-commerce</small><h3>Mokosh Threads <span aria-hidden="true">↗</span></h3><p>Slavic textiles, handcrafted accessories and vintage watches.</p></div></a><a class="card" href="https://unemployedkittens.com/"><img src="assets/workbench/unemployed-kittens.webp" width="520" height="398" loading="lazy" alt=""><div><small>AI automation</small><h3>Unemployed Kittens <span aria-hidden="true">↗</span></h3><p>An n8n-assisted project for finding and negotiating deals.</p></div></a><a class="card" href="https://expiriushairtransplant.com/"><img src="assets/workbench/expirius.webp" width="520" height="398" loading="lazy" alt=""><div><small>Medical travel</small><h3>Expirius Hair Transplant <span aria-hidden="true">↗</span></h3><p>Coordinates clinics, travel, accommodation and aftercare.</p></div></a></div></section>
+<section id="guides" class="guide section"><h2>How I built it</h2><a class="button" href="digitalguides/">Browse build guides</a></section>
+<section id="contact" class="contact section"><h2>Let’s talk</h2><a class="button" href="https://wa.me/6589202646">Contact me</a></section></main>
+</body></html>

@@ -1,56 +1,60 @@
-const projectList = document.querySelector('#project-list');
 
-function renderProjects() {
-  projectList.innerHTML = window.PORTFOLIO_PROJECTS.map((project, index) => `
-    <article class="project" data-project="${project.number}">
-      <div class="project-sticky section-shell">
-        <div class="project-copy reveal">
-          <p class="section-index"> ${project.number}</p>
-          <p class="project-type">${project.type}</p>
-          <h3>${project.title}</h3>
-          <p class="project-description">${project.description}</p>
-          <ul class="tags">${project.tags.map(tag => `<li>${tag}</li>`).join('')}</ul>
-          <a class="text-link ${project.link === '#' ? 'disabled' : ''}" href="${project.link}" ${project.link !== '#' ? 'target="_blank" rel="noopener"' : 'aria-disabled="true"'}>${project.linkLabel} <span>↗</span></a>
-        </div>
-        <figure class="project-visual reveal" style="--delay: .12s">
-          <span class="corner corner-a"></span><span class="corner corner-b"></span>
-          <img src="${project.image}" alt="${project.alt}" loading="${index ? 'lazy' : 'eager'}">
-          <figcaption>${project.number} / ${String(window.PORTFOLIO_PROJECTS.length).padStart(2,'0')}</figcaption>
-        </figure>
-      </div>
-    </article>`).join('');
+const byId=id=>document.getElementById(id);
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const keyframes=[[0,768,512,1],[.19,285,696,1.40],[.29,285,696,1.40],[.46,755,760,1.43],[.58,755,760,1.43],[.75,1282,708,1.37],[.87,1282,708,1.37],[1,768,512,1]];
+function ease(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+function ramp(p,a,b){return ease((p-a)/(b-a))}
+function draw(p){
+ if(reduced.matches) p=0;
+ const i=keyframes.findIndex((f,i)=>i>0 && p<=f[0]);
+ const a=keyframes[i-1], b=keyframes[i], mix=ramp(p,a[0],b[0]);
+ const val=j=>a[j]+(b[j]-a[j])*mix;
+ const scale=val(3),dx=(1-scale)*val(1),dy=(1-scale)*val(2);
+ byId('scene').setAttribute('transform','translate('+dx+' '+dy+') scale('+scale+')');
+ byId('glint').setAttribute('opacity',.52*ramp(p,.12,.21)*(1-ramp(p,.23,.34)));
+ byId('eye').setAttribute('opacity',ramp(p,.43,.48)*(1-ramp(p,.55,.61)));
+ const travel=ramp(p,.73,.85);
+ byId('flight').setAttribute('opacity',ramp(p,.69,.72)*(1-ramp(p,.88,.96)));
+ byId('plane').setAttribute('transform','translate('+(39*travel)+' '+(-11*Math.sin(travel*1.57))+') rotate('+(12*travel)+' 1282 708)');
+
+ const bounds=stage.getBoundingClientRect();
+ const matrix=byId('scene').getScreenCTM();
+ spots.forEach((link,index)=>{
+   const point=new DOMPoint(anchors[index],885).matrixTransform(matrix);
+   const half=link.offsetWidth/2;
+   const slot=bounds.width/3;
+   const x=Math.min((index+1)*slot-half-8,Math.max(index*slot+half+8,point.x-bounds.left));
+   const y=Math.min(bounds.height-link.offsetHeight-12,Math.max(bounds.height*.74,point.y-bounds.top));
+   link.style.left=x+'px';
+   link.style.top=y+'px';
+ });
 }
-
-renderProjects();
-document.querySelector('#year').textContent = new Date().getFullYear();
-
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const reveals = document.querySelectorAll('.reveal');
-const observer = new IntersectionObserver(entries => entries.forEach(entry => {
-  if (entry.isIntersecting) entry.target.classList.add('visible');
-}), { threshold: .13 });
-reveals.forEach(el => observer.observe(el));
-
-const progress = document.querySelector('.progress span');
-const parallaxItems = document.querySelectorAll('[data-depth]');
-function onScroll() {
-  const max = document.documentElement.scrollHeight - innerHeight;
-  progress.style.transform = `scaleY(${max > 0 ? scrollY / max : 0})`;
-  if (!reduceMotion) parallaxItems.forEach(el => {
-    const depth = Number(el.dataset.depth || .1);
-    el.style.setProperty('--parallax', `${scrollY * depth}px`);
-  });
+const tour=document.querySelector('.tour');
+const stage=tour.querySelector('.stage');
+const spots=[...tour.querySelectorAll('.spots a')];
+const anchors=[285,755,1282];
+const desktop=matchMedia('(min-width:761px) and (min-height:540px) and (prefers-reduced-motion:no-preference)');
+let ready=false,visible=false,queued=false;
+function refresh(){
+ if(!tour.classList.contains('animated') || !visible || queued) return;
+ queued=true;
+ requestAnimationFrame(()=>{
+   queued=false;
+   if (!tour.classList.contains('animated')) return;
+   const distance=tour.offsetHeight-stage.offsetHeight;
+   draw(Math.max(0,Math.min(1,-tour.getBoundingClientRect().top/distance)));
+ });
 }
-addEventListener('scroll', onScroll, { passive: true });
-onScroll();
-
-const menuButton = document.querySelector('.menu-toggle');
-const nav = document.querySelector('.site-header nav');
-menuButton.addEventListener('click', () => {
-  const open = menuButton.getAttribute('aria-expanded') === 'true';
-  menuButton.setAttribute('aria-expanded', String(!open));
-  nav.classList.toggle('open', !open);
-});
-nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
-  nav.classList.remove('open'); menuButton.setAttribute('aria-expanded', 'false');
-}));
+function configure(){
+ tour.classList.toggle('animated',ready && desktop.matches);
+ refresh();
+}
+new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;refresh()}).observe(tour);
+desktop.addEventListener('change',configure);
+addEventListener('scroll',refresh,{passive:true});
+addEventListener('resize',refresh);
+Promise.all([...stage.querySelectorAll('svg image')].map(layer=>{
+ const image=new Image();
+ image.src=layer.getAttribute('href');
+ return image.decode();
+})).then(()=>{ready=true;configure()}).catch(()=>{});
