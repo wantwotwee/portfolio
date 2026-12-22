@@ -4,12 +4,32 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const keyframes=[[0,768,512,1],[.19,285,696,1.40],[.29,285,696,1.40],[.46,755,760,1.43],[.58,755,760,1.43],[.75,1282,708,1.37],[.87,1282,708,1.37],[1,768,512,1]];
 function ease(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
 function ramp(p,a,b){return ease((p-a)/(b-a))}
+const artwork=document.querySelector('.art svg');
+const mobileTour=matchMedia('(max-width:760px), (max-width:1024px) and (hover:none) and (pointer:coarse)');
+
+function frameMobileShot(x,y,zoom){
+ const aspect=artwork.clientWidth/artwork.clientHeight;
+ const fullWidth=Math.min(1536,1024*aspect);
+ // Frame each subject across the phone while keeping every crop inside the photo.
+ const width=fullWidth/zoom;
+ const height=width/aspect;
+ const left=Math.max(0,Math.min(1536-width,x-width/2));
+ const top=Math.max(0,Math.min(1024-height,y-height/2));
+ artwork.setAttribute('viewBox',[left,top,width,height].join(' '));
+}
+
 function draw(p){
  const i=keyframes.findIndex((f,i)=>i>0 && p<=f[0]);
  const a=keyframes[i-1], b=keyframes[i], mix=ramp(p,a[0],b[0]);
  const val=j=>a[j]+(b[j]-a[j])*mix;
  const scale=compact.matches ? 1+(val(3)-1)*.75 : val(3),dx=(1-scale)*val(1),dy=(1-scale)*val(2);
- byId('scene').setAttribute('transform','translate('+dx+' '+dy+') scale('+scale+')');
+ if(mobileTour.matches){
+   frameMobileShot(val(1),val(2),1+(val(3)-1)*3);
+   byId('scene').removeAttribute('transform');
+ } else {
+   artwork.setAttribute('viewBox','0 0 1536 1024');
+   byId('scene').setAttribute('transform','translate('+dx+' '+dy+') scale('+scale+')');
+ }
  byId('glint').setAttribute('opacity',.52*ramp(p,.12,.21)*(1-ramp(p,.23,.34)));
  byId('eye').setAttribute('opacity',ramp(p,.43,.48)*(1-ramp(p,.55,.61)));
  const travel=ramp(p,.73,.85);
