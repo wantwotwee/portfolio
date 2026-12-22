@@ -31,11 +31,19 @@
 
 .brand { letter-spacing: .04em; }
 .copy p, .card p { line-height: 1.55; }
-.mobile-tour-footer { display: none; }
+.mobile-tour-footer, .tour-caption { display: none; }
 @media (max-width: 760px), (max-width: 1024px) and (hover: none) and (pointer: coarse) {
   .workbench .spots { display: none; }
   .mobile-tour-footer { display: block; }
-  .tour-caption {
+  .tour-caption:not([hidden]) {
+    display: block;
+    position: absolute;
+    transform: translateX(-50%);
+    max-width: calc(100% - 16px);
+    width: max-content;
+    border-radius: 6px;
+    padding: 4px 9px;
+    background: #100c09dc;
     margin: 0;
     text-align: center;
     font-size: 14px;
