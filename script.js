@@ -18,6 +18,8 @@ function frameMobileShot(x,y,zoom){
  artwork.setAttribute('viewBox',[left,top,width,height].join(' '));
 }
 
+const tourCaption=byId('tour-caption');
+
 function draw(p){
  const i=keyframes.findIndex((f,i)=>i>0 && p<=f[0]);
  const a=keyframes[i-1], b=keyframes[i], mix=ramp(p,a[0],b[0]);
@@ -32,16 +34,27 @@ function draw(p){
  }
  const glint=.52*ramp(p,.12,.21)*(1-ramp(p,.23,.34));
  byId('glint').setAttribute('opacity',glint);
- byId('watch-link').toggleAttribute('data-active',glint>.08);
+ const watchActive=glint>.08;
+ byId('watch-link').toggleAttribute('data-active',watchActive);
  const peek=ramp(p,.43,.48)*(1-ramp(p,.55,.61));
  byId('eye').setAttribute('opacity',peek);
- byId('kitten-link').toggleAttribute('data-active',peek>.15 && !byId('eye').style.visibility);
+ const kittenActive=peek>.15 && !byId('eye').style.visibility;
+ byId('kitten-link').toggleAttribute('data-active',kittenActive);
  const travel=ramp(p,.73,.85);
  const flight=ramp(p,.69,.72)*(1-ramp(p,.88,.96));
  byId('flight').setAttribute('opacity',flight);
- byId('plane-link').toggleAttribute('data-active',flight>.15 && !byId('flight').style.visibility);
+ const planeActive=flight>.15 && !byId('flight').style.visibility;
+ byId('plane-link').toggleAttribute('data-active',planeActive);
  byId('plane').setAttribute('transform','translate('+(39*travel)+' '+(-11*Math.sin(travel*1.57))+') rotate('+(12*travel)+' 1282 708)');
 
+
+ if(mobileTour.matches){
+   const name=watchActive ? 'Mokosh Threads' : kittenActive ? 'Unemployed Kittens' : planeActive ? 'Expirius Hair Transplant' : '';
+   if(tourCaption.textContent!==name){
+     tourCaption.textContent=name;
+     tourCaption.hidden=!name;
+   }
+ }
  if(compact.matches) return;
  const bounds=stage.getBoundingClientRect();
  const matrix=byId('scene').getScreenCTM();

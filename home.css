@@ -31,9 +31,17 @@
 
 .brand { letter-spacing: .04em; }
 .copy p, .card p { line-height: 1.55; }
-.scroll-cue { display: none; }
+.mobile-tour-footer { display: none; }
 @media (max-width: 760px), (max-width: 1024px) and (hover: none) and (pointer: coarse) {
   .workbench .spots { display: none; }
+  .mobile-tour-footer { display: block; }
+  .tour-caption {
+    margin: 0;
+    text-align: center;
+    font-size: 14px;
+    color: var(--ivory);
+    pointer-events: none;
+  }
   .scroll-cue {
     display: flex;
     flex-direction: column;
@@ -50,10 +58,10 @@
 @media (max-width: 760px), (max-width: 1024px) and (hover: none) and (pointer: coarse) {
   .animated .stage::after { height: 240vh; height: 240svh; }
   .animated .art { width: 100%; height: 100vh; height: 100dvh; aspect-ratio: auto; }
-  .animated .scroll-cue {
+  .animated .mobile-tour-footer {
     position: absolute;
     inset: auto 0 0;
-    padding: 32px 12px max(12px, env(safe-area-inset-bottom));
+    padding: 32px 0 max(2px, calc(env(safe-area-inset-bottom) - 10px));
     background: linear-gradient(transparent, rgba(16,12,9,.88));
   }
 }
