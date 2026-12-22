@@ -9,7 +9,7 @@ function draw(p){
  const i=keyframes.findIndex((f,i)=>i>0 && p<=f[0]);
  const a=keyframes[i-1], b=keyframes[i], mix=ramp(p,a[0],b[0]);
  const val=j=>a[j]+(b[j]-a[j])*mix;
- const scale=val(3),dx=(1-scale)*val(1),dy=(1-scale)*val(2);
+ const scale=compact.matches ? 1+(val(3)-1)*.75 : val(3),dx=(1-scale)*val(1),dy=(1-scale)*val(2);
  byId('scene').setAttribute('transform','translate('+dx+' '+dy+') scale('+scale+')');
  byId('glint').setAttribute('opacity',.52*ramp(p,.12,.21)*(1-ramp(p,.23,.34)));
  byId('eye').setAttribute('opacity',ramp(p,.43,.48)*(1-ramp(p,.55,.61)));
@@ -17,6 +17,7 @@ function draw(p){
  byId('flight').setAttribute('opacity',ramp(p,.69,.72)*(1-ramp(p,.88,.96)));
  byId('plane').setAttribute('transform','translate('+(39*travel)+' '+(-11*Math.sin(travel*1.57))+') rotate('+(12*travel)+' 1282 708)');
 
+ if(compact.matches) return;
  const bounds=stage.getBoundingClientRect();
  const matrix=byId('scene').getScreenCTM();
  spots.forEach((link,index)=>{
@@ -33,7 +34,8 @@ const tour=document.querySelector('.tour');
 const stage=tour.querySelector('.stage');
 const spots=[...tour.querySelectorAll('.spots a')];
 const anchors=[285,755,1282];
-const desktop=matchMedia('(min-width:761px) and (min-height:540px) and (prefers-reduced-motion:no-preference)');
+const compact=matchMedia('(max-width:760px), (max-height:539px)');
+const workbench=tour.querySelector('.workbench');
 let ready=false,visible=false,queued=false;
 function refresh(){
  if(!tour.classList.contains('animated') || !visible || queued) return;
@@ -41,16 +43,18 @@ function refresh(){
  requestAnimationFrame(()=>{
    queued=false;
    if (!tour.classList.contains('animated')) return;
-   const distance=tour.offsetHeight-stage.offsetHeight;
-   draw(Math.max(0,Math.min(1,-tour.getBoundingClientRect().top/distance)));
+   const intro=compact.matches ? tour.querySelector('.copy').offsetHeight : 0;
+   const pinned=compact.matches ? workbench : stage;
+   const distance=tour.offsetHeight-intro-pinned.offsetHeight;
+   draw(Math.max(0,Math.min(1,(-tour.getBoundingClientRect().top-intro)/Math.max(1,distance))));
  });
 }
 function configure(){
- tour.classList.toggle('animated',ready && desktop.matches);
+ tour.classList.toggle('animated',ready && !reduced.matches);
  refresh();
 }
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;refresh()}).observe(tour);
-desktop.addEventListener('change',configure);
+reduced.addEventListener('change',configure);
 addEventListener('scroll',refresh,{passive:true});
 addEventListener('resize',refresh);
 Promise.all([...stage.querySelectorAll('svg image')].map(layer=>{

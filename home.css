@@ -5,3 +5,14 @@
 .section{padding:clamp(35px,5vw,80px) var(--gutter);border-top:1px solid var(--line)}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,2vw,30px);margin-top:32px}.card{overflow:hidden;border:1px solid var(--line);border-radius:8px;background:#19120d}.card:hover{border-color:var(--brass)}.card img{width:100%;aspect-ratio:1.9;height:auto;object-fit:cover;display:block}.card div{padding:20px}.card small{color:var(--brass)}h3{font-size:clamp(23px,2.15vw,36px);margin-top:8px}.card span{font:16px system-ui;color:var(--brass)}.card p{color:#d0c2ad;line-height:1.5;margin-bottom:0}.guide{background:linear-gradient(90deg,#100c09cf,transparent 70%),url(assets/workbench/build-guides.webp) center 54%/cover}.guide .button{margin-top:20px}.contact{display:flex;align-items:center;justify-content:space-between}
 @media(max-width:760px){header{height:54px}header nav{font-size:14px}.cards{grid-template-columns:1fr}.card img{aspect-ratio:2}.spots a{padding:7px 12px}.copy p{max-width:34ch}.section{padding-block:36px}}
 @media(min-width:761px){.tour:not(.animated) .stage{display:grid;grid-template-columns:1fr 1.35fr;align-items:center;padding-block:18px}.tour:not(.animated) .copy{padding-right:16px}.tour:not(.animated) .art{margin-right:var(--gutter)}.tour:not(.animated) .spots{grid-column:1/-1}}
+.workbench { display: contents; }
+@media (max-width: 760px), (max-height: 539px) {
+  .tour.animated { height: auto; }
+  .animated .stage { position: relative; height: auto; overflow: visible; }
+  .animated .stage::after { content: ""; display: block; height: 115svh; }
+  .animated .copy { position: static; pointer-events: auto; }
+  .animated .workbench { position: sticky; top: 0; display: block; background: var(--bg); }
+  .animated .art { position: relative; width: min(100%, 105svh); height: auto; aspect-ratio: 3 / 2; margin: auto; overflow: hidden; }
+  .animated .spots { position: static; pointer-events: auto; }
+  .animated .spots a { position: static; transform: none; }
+}
