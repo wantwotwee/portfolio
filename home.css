@@ -57,3 +57,12 @@
     background: linear-gradient(transparent, rgba(16,12,9,.88));
   }
 }
+
+.art-hotspot { display: none; }
+.art-hotspot[data-active] { display: inline; cursor: pointer; }
+.art-hotspot ellipse { fill: transparent; stroke: transparent; vector-effect: non-scaling-stroke; }
+.art-hotspot:hover ellipse, .art-hotspot:focus-visible ellipse {
+  fill: rgba(245, 236, 219, .08);
+  stroke: var(--ivory);
+  stroke-width: 2px;
+}

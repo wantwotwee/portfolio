@@ -30,10 +30,16 @@ function draw(p){
    artwork.setAttribute('viewBox','0 0 1536 1024');
    byId('scene').setAttribute('transform','translate('+dx+' '+dy+') scale('+scale+')');
  }
- byId('glint').setAttribute('opacity',.52*ramp(p,.12,.21)*(1-ramp(p,.23,.34)));
- byId('eye').setAttribute('opacity',ramp(p,.43,.48)*(1-ramp(p,.55,.61)));
+ const glint=.52*ramp(p,.12,.21)*(1-ramp(p,.23,.34));
+ byId('glint').setAttribute('opacity',glint);
+ byId('watch-link').toggleAttribute('data-active',glint>.08);
+ const peek=ramp(p,.43,.48)*(1-ramp(p,.55,.61));
+ byId('eye').setAttribute('opacity',peek);
+ byId('kitten-link').toggleAttribute('data-active',peek>.15 && !byId('eye').style.visibility);
  const travel=ramp(p,.73,.85);
- byId('flight').setAttribute('opacity',ramp(p,.69,.72)*(1-ramp(p,.88,.96)));
+ const flight=ramp(p,.69,.72)*(1-ramp(p,.88,.96));
+ byId('flight').setAttribute('opacity',flight);
+ byId('plane-link').toggleAttribute('data-active',flight>.15 && !byId('flight').style.visibility);
  byId('plane').setAttribute('transform','translate('+(39*travel)+' '+(-11*Math.sin(travel*1.57))+') rotate('+(12*travel)+' 1282 708)');
 
  if(compact.matches) return;
@@ -98,6 +104,6 @@ function loadArtwork(layer) {
 for (const effect of [byId('eye'),byId('flight')]) {
  const layers=effect.matches('image') ? [effect] : [...effect.querySelectorAll('image')];
  effect.style.visibility='hidden';
- Promise.all(layers.map(loadArtwork)).then(()=>{effect.style.visibility='';}).catch(()=>{});
+ Promise.all(layers.map(loadArtwork)).then(()=>{effect.style.visibility='';refresh();}).catch(()=>{});
 }
 loadArtwork(stage.querySelector('#scene > image')).then(()=>{ready=true;configure()}).catch(()=>{});
