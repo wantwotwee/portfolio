@@ -1,28 +1,21 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wan Ariff — Creative Projects</title><meta name="description" content="Explore Wan Ariff’s ongoing projects and illustrated build guides.">
-<link rel="stylesheet" href="home.css?v=hero-headline"><script defer src="script.js?v=full-object-links"></script></head><body>
-<header><a class="brand" href="#top">WAN ARIFF</a><nav aria-label="Main navigation"><a href="#projects">Projects</a><a href="#guides">Guides</a><a href="#contact">Contact</a></nav></header>
-<main id="top"><section class="tour" aria-labelledby="heading"><div class="stage">
-<div class="copy"><h1 id="heading">Explore what<br>I’m building</h1></div>
-<div class="workbench"><div class="art"><picture><source media="(max-width: 760px)" srcset="assets/workbench/workbench-small.webp"><img src="assets/workbench/workbench.webp" width="1536" height="1024" alt="A Vostok watch, sleeping green kitten and travel itinerary on a lamplit workbench" fetchpriority="high"></picture><svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 1536 1024" role="group" aria-label="A Vostok watch, sleeping alien kitten and itinerary on a wooden workbench">
-<defs><radialGradient id="glow" cx=".38" cy=".18" r=".88"><stop stop-color="#fff2ad" stop-opacity=".9"/><stop offset=".44" stop-color="#fbd886" stop-opacity=".24"/><stop offset="1" stop-color="#e6a84a" stop-opacity="0"/></radialGradient></defs>
-<g id="scene">
-<image href="assets/workbench/workbench.webp" width="1536" height="1024"/>
-<ellipse id="glint" cx="285" cy="696" rx="80" ry="96" transform="rotate(-27 285 696)" fill="url(#glow)" opacity="0"/>
-<image id="eye" href="assets/workbench/motion/peek.png" x="737" y="743" width="94" height="62" opacity="0"/>
-<g id="flight" opacity="0"><image href="assets/workbench/motion/map-paper.png" x="1244" y="680" width="76" height="55"/>
-<g id="plane"><image href="assets/workbench/motion/plane.png" x="1256" y="692" width="53" height="33"/>
-</g></g>
-<a id="plane-link" class="art-hotspot" href="https://expiriushairtransplant.com/" aria-label="Visit Expirius Hair Transplant"><title>Visit Expirius Hair Transplant</title><path d="M1118 566 1474 613 1492 891 1457 919 1020 861 1011 808Z"/></a>
-<a id="watch-link" class="art-hotspot" href="https://mokoshthreads.com/" aria-label="Visit Mokosh Threads"><title>Visit Mokosh Threads</title><path d="M103 527 Q88 492 157 475 Q219 463 262 511 L307 594 Q375 612 399 655 Q432 668 405 717 L392 771 Q451 812 486 893 Q492 939 430 961 L345 974 Q316 971 285 897 L249 821 Q174 804 168 691 L153 603Z"/></a>
-<a id="kitten-link" class="art-hotspot" href="https://unemployedkittens.com/" aria-label="Visit Unemployed Kittens"><title>Visit Unemployed Kittens</title><path d="M499 532 Q511 506 573 500 L658 467 Q693 440 773 454 L838 439 Q920 417 983 450 Q1058 481 1045 535 L1034 576 Q1070 614 1035 638 L949 655 L934 696 Q971 744 933 803 Q903 843 840 832 L726 830 Q635 832 603 845 Q537 839 523 797 Q511 755 553 714 L537 625 L534 573 Q492 569 499 532Z"/></a>
-</g></svg>
-<p id="tour-caption" class="tour-caption" hidden></p></div>
-<nav class="spots" aria-label="Visit a project"><a href="https://mokoshthreads.com/">Mokosh Threads <span aria-hidden="true">↗</span></a><a href="https://unemployedkittens.com/">Unemployed Kittens <span aria-hidden="true">↗</span></a><a href="https://expiriushairtransplant.com/">Expirius Hair Transplant <span aria-hidden="true">↗</span></a></nav>
-<div class="mobile-tour-footer">
-<a class="scroll-cue" href="#projects">Scroll below for Ongoing Projects
-<svg width="16" height="20" viewBox="0 0 16 20" fill="none" aria-hidden="true"><path d="M8 2v15m-5-5 5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div></div></section>
+<link rel="icon" href="data:,"><title>Wantwotwee — The Portfolio Lift</title><meta name="description" content="Ride the lift through Wan Ariff’s projects, from Mokosh Threads to Unemployed Kittens and Expirius. Explore the illustrated build guides.">
+<link rel="stylesheet" href="lift/style.css"><script type="module">import("./lift/main.js").finally(()=>document.documentElement.classList.remove("loading"))</script><script>document.documentElement.classList.add("loading")</script></head>
+<body>
+<div id="ride" hidden>
+<canvas id="view" aria-label="First-person industrial lift"></canvas>
+<div class="lens"></div>
+<header><a class="brand" href="./"><svg viewBox="0 0 48 32" width="43" fill="currentColor"><path d="M0 3h9l5 17 6-17h8l6 17 5-17h9l-9 27H29l-5-14-5 14H9z"/></svg>Wantwotwee</a>
+<nav><button id="sound" aria-label="Toggle sound" aria-pressed="true"><i></i><span>Sound on</span></button><a href="#projects">Portfolio <b>&#8599;</b></a></nav></header>
+<div id="panel">
+<button id="enter" class="primary">Enter <svg width="22" height="20" viewBox="0 0 22 20"><path d="M2 2l8 8-8 8M11 2l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.5"/></svg></button>
+<div id="choices" hidden><button id="stick" aria-label="Hold to walk forward">↑</button><small id="num"></small><h1 id="name"></h1><div><button class="primary" id="walk">↑ Walk out</button> <button id="down">↓ Next floor</button></div><small>Drag to look around</small></div>
+<button id="skip" hidden>Skip animation →</button>
+</div><div id="status" role="status" hidden></div>
+</div>
+<main><header><a class="brand" href="./">Wantwotwee</a><nav><a href="digitalguides/">Guides</a><a href="./">Ride lift ↗</a></nav></header>
+<h1>Wan Ariff</h1><p>Creator and business developer behind Wantwotwee.</p>
 <section id="projects" class="section"><h2>Ongoing projects</h2><div class="cards"><a class="card" href="https://mokoshthreads.com/"><img src="assets/workbench/mokosh-threads.webp" width="520" height="398" loading="lazy" alt=""><div><small>E-commerce</small><h3>Mokosh Threads <span aria-hidden="true">↗</span></h3><p>Slavic textiles, handcrafted accessories and vintage watches.</p></div></a><a class="card" href="https://unemployedkittens.com/"><img src="assets/workbench/unemployed-kittens.webp" width="520" height="398" loading="lazy" alt=""><div><small>AI automation</small><h3>Unemployed Kittens <span aria-hidden="true">↗</span></h3><p>An n8n-assisted project for finding and negotiating deals.</p></div></a><a class="card" href="https://expiriushairtransplant.com/"><img src="assets/workbench/expirius.webp" width="520" height="398" loading="lazy" alt=""><div><small>Medical travel</small><h3>Expirius Hair Transplant <span aria-hidden="true">↗</span></h3><p>Coordinates clinics, travel, accommodation and aftercare.</p></div></a></div></section>
 <section id="guides" class="guide section"><h2>How I built it</h2><a class="button" href="digitalguides/">Browse build guides</a></section>
 <section id="contact" class="contact section"><h2>Let’s talk</h2><a class="button" href="https://wa.me/6589202646">Contact me</a></section></main>
