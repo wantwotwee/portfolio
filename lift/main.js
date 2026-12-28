@@ -485,7 +485,7 @@ for(let k of [-1,1]){
  box(ground,orange,k*.79,.007,2,.03,.014,4)
 }
 for(let j=0;j<3;j++)for(let k of [-1,1])box(ground,white,k*.14,.021,.88+j*.65,.356,.02,.072).rotation.y=k*.52
-// Basement lounge. Coordinates are local to the room, facing toward positive Z.
+// Mezzanine lounge. Coordinates are local to the room, facing toward positive Z.
 const games=room(worn('#35304a'),parquet('#70503d'),0x8c88ed)
 const slate='#222330',graphite='#343543',plastic='#bab9b3',seam='#615f68',pine='#512b21'
 const honey=glow('#ffb559'),ice=glow('#87d9ff')
@@ -682,6 +682,8 @@ function tone(f,d,v=.22,end=f,type='sine'){
 }
 $('sound').onclick=()=>{sound();if(!volume)return;on=!on;volume.gain.value=on?.32:0;$('sound').setAttribute('aria-pressed',on);$('sound').lastChild.textContent=on?'Sound on':'Muted';tone(640,.24)}
 const names=['Mokosh Threads','Unemployed Kittens','Expirius Hair Transplant','Wantwotwee','Games room']
+// Keep room IDs and existing bookmarks stable independently of lift order.
+const descent=[0,1,2,4,3]
 const hashes=['#floor-3','#floor-2','#floor-1','#floor-0','#floor-b1']
 const urls=[...document.querySelectorAll('.card')].map(a=>a.href)
 let mode='start',floor=0,yaw=0,pitch=0,drag=null,active=null,run=0,stride=0,prev=0
@@ -747,7 +749,7 @@ setInterval(()=>{
 },980)
 function select(n){
  floor=n;rooms.forEach((r,i)=>r.visible=n===i);lobby.visible=false
- display.material=word(n===4?'B1':n===3?'G':'▼ 0'+(3-n),'#0f0804','#ff691c',128,42,false)
+ display.material=word(n===4?'M':n===3?'G':'▼ 0'+(3-n),'#0f0804','#ff691c',128,42,false)
  display.rotation.y=PI
 }
 function stop(){run++;active=null;release();hand.visible=false;drag=null;$('quiet').hidden=true;$('skip').hidden=$('choices').hidden=$('enter').hidden=$('status').hidden=true}
@@ -755,8 +757,12 @@ function arrive(n){
  if(n<0){history.replaceState(null,'',location.pathname);location.reload();return}
  stop();select(n);openDoors(1);stride=pitch=yaw=0;mode='floor'
  camera.position.set(0,1.59,-2.35);camera.rotation.set(0,PI,0)
- $('num').textContent=n===4?'Basement · B1':n===3?'Ground floor':'Floor 0'+(3-n)
- $('name').textContent=names[n];$('down').hidden=n===4;$('down').textContent=n===3?'↓ Games room':'↓ Next floor';$('choices').hidden=false
+ $('num').textContent=n===4?'Mezzanine · M':n===3?'Ground floor':'Floor 0'+(3-n)
+ $('name').textContent=names[n]
+ const next=descent[descent.indexOf(n)+1]
+ $('down').hidden=next===undefined
+ $('down').textContent=next===4?'↓ Games room':next===3?'↓ Portfolio':'↓ Next floor'
+ $('choices').hidden=false
  $('hint').textContent=n===4?'Walk to the console · Drag to look':n===3?'Hold ↑ for portfolio · Drag to look':'Hold ↑ to visit · Drag to look'
  history.replaceState(null,'',hashes[n]);tone(880,1.4)
 }
@@ -829,8 +835,8 @@ async function leave(){
 $('enter').onclick=()=>{reduced=false;ride(0)}
 $('quiet').onclick=()=>ride(0)
 $('skip').onclick=()=>arrive(floor)
-$('up').onclick=()=>ride(floor-1)
-$('down').onclick=()=>ride(floor+1)
+$('up').onclick=()=>ride(descent[descent.indexOf(floor)-1]??-1)
+$('down').onclick=()=>ride(descent[descent.indexOf(floor)+1])
 $('view').onpointerdown=e=>{
  if(mode==='floor'){drag=[e.clientX,e.clientY,yaw,pitch];e.target.setPointerCapture(e.pointerId)}
 }
