@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Games room — Wantwotwee</title>
+<meta name="description" content="Browser games by Wantwotwee. The first game is coming soon.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../lift/style.css?v=2">
+<style>
+body{min-height:100vh;background:#100f1a}
+header,main{width:min(1160px,92%);margin:auto;padding:30px 0}
+header{border-bottom:1px solid #ffffff26}
+#hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5vw;padding:5vh 0}
+h1#title{margin:12px 0 30px;line-height:.95;font-size:clamp(56px,8vw,104px);letter-spacing:-.065em}
+canvas{display:block;width:100%;image-rendering:pixelated;border:10px solid #282638;border-radius:18px;box-shadow:0 0 80px #60449e33}
+#collection{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+#collection a{padding:22px;border:1px solid #aca4d244}
+#collection a:hover{border-color:var(--hot)}
+#empty{color:#fff1da;border-left:3px solid var(--hot);padding-left:16px;line-height:1.6;max-width:28ch}
+@media(max-width:680px){#hero{grid-template-columns:1fr;gap:26px;padding:2vh 0}#hero canvas{max-width:400px}header{padding:18px 0}}
+</style>
+</head>
+<body>
+<header><a href="../" class="brand"><svg viewBox="0 0 48 32" width="43" fill="currentColor" aria-hidden="true"><path d="M0 3h9l5 17 6-17h8l6 17 5-17h9l-9 27H29l-5-14-5 14H9z"/></svg>Wantwotwee</a>
+<nav><a href="../#floor-b1">↑ Back to lift</a></nav></header>
+<main>
+<section id="hero">
+<div><small>Basement · B1</small><h1 id="title">Games room</h1>
+<p id="empty">No games yet. The first one will be playable here in your browser.</p></div>
+<canvas id="screen" width="256" height="192" role="img" aria-label="A pixel-art sunset over a mountain lake"></canvas>
+</section>
+<section id="collection" aria-label="Browser games"></section>
+</main>
+<script type="module">
+import {sunset} from './landscape.js'
+import {games} from './library.js'
+sunset(document.getElementById('screen').getContext('2d'))
+document.getElementById('empty').hidden=games.length>0
+for(const game of games){
+ const card=document.createElement('a')
+ card.href=game.url
+ card.textContent=game.title+' ↗'
+ document.getElementById('collection').append(card)
+}
+</script>
+</body></html>

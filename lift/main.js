@@ -1,3 +1,4 @@
+import {sunset} from '../games/landscape.js'
 
 const $=id=>document.getElementById(id)
 const context=$('view').getContext('webgl2') || $('view').getContext('webgl')
@@ -484,6 +485,173 @@ for(let k of [-1,1]){
  box(ground,orange,k*.79,.007,2,.03,.014,4)
 }
 for(let j=0;j<3;j++)for(let k of [-1,1])box(ground,white,k*.14,.021,.88+j*.65,.356,.02,.072).rotation.y=k*.52
+// Basement lounge. Coordinates are local to the room, facing toward positive Z.
+const games=room(worn('#35304a'),parquet('#70503d'),0x8c88ed)
+const slate='#222330',graphite='#343543',plastic='#bab9b3',seam='#615f68',pine='#512b21'
+const honey=glow('#ffb559'),ice=glow('#87d9ff')
+const mat=texture(512,448,(g,w,h)=>{
+ for(let i=0;i<6;i++){
+  g.fillStyle=['#7e3740','#df8448','#efb872','#40273b','#da6741','#8d3643'][i%6]
+  g.fillRect(i*8,i*8,w-16*i,h-16*i)
+ }
+ g.strokeStyle='#aa514843';g.lineWidth=4
+ for(let i=-5;i<6;i++)for(let j=-5;j<6;j++){
+  const x=256+i*46,y=224+j*44
+  if(x<66||x>446||y<63||y>385)continue
+  g.beginPath();g.moveTo(x-18,y);g.lineTo(x,y-17);g.lineTo(x+18,y);g.lineTo(x,y+17);g.closePath();g.stroke()
+ }
+ for(let i=0;i<48000;i++){
+  g.fillStyle=i%2?'#ffffc723':'#32164130';g.fillRect(R()*w,R()*h,1,2+R()*5)
+ }
+},39)
+box(games,mat,0,.034,.469,4.74,.076,4.38)
+for(let i=-33;i<=33;i++)box(games,i%2?'#d39d68':'#ad6546',i*.07,.026,-1.74,.049,.03,.14+R()*.11)
+for(const k of [-1,1]){
+ box(games,pine,k*3.78,.51,1,.15,1.02,7.45)
+ box(games,wood,k*3.7,1.07,1,.2,.075,7.45)
+ box(games,wood,k*3.72,3.41,1,.25,.23,7.45)
+}
+// Wide midnight window with small apartment lights between slatted blinds.
+const skyline=texture(432,160,(g,w,h)=>{
+ const grad=g.createLinearGradient(0,0,0,h)
+ grad.addColorStop(0,'#0a1638');grad.addColorStop(1,'#8979be')
+ g.fillStyle=grad;g.fillRect(0,0,w,h)
+ g.fillStyle='#f8eee0';for(let j=0;j<124;j++)g.fillRect(R()*w,R()*90,1,1)
+ for(let j=0;j<24;j++){
+  let y=45+R()*85
+  g.fillStyle='#142041';g.fillRect(j*18,y,19,h)
+  for(let l=0;l<16;l++)for(let x=0;x<3;x++)if(R()<.3){g.fillStyle=R()<.4?'#ffba69':'#7995ce';g.fillRect(j*18+2+x*5,y+4+l*6,3,3)}
+ }
+},6,false)
+box(games,skyline,0,2.27,4.71,5.46,2.28,.03)
+for(let j=-2;j<=2;j++)box(games,black,j*1.31,2.27,4.64,.08,2.32,.09)
+for(let j=0;j<6;j++)box(games,slate,0,3.42-j*.117,4.55,5.46,.061,.13)
+box(games,wood,0,1.13,4.51,5.68,.11,.43)
+for(let i=-7;i<=7;i++){
+ let y=3.27-.72*Math.cos(i*.285)
+ if(i<7)link(games,ink,[i*.415,y,4.2],[(i+1)*.415,3.27-.72*Math.cos((i+1)*.285),4.2],.011)
+ orb(games,i%3?honey:ice,i*.415,y-.056,4.2,.044,.066,.044)
+}
+const boxes=['#ef7340','#55598c','#cd4b3d','#9edede','#ddd6b8','#222133']
+function disks(p,x,y,z,count){
+ for(let j=0;j<count;j++){
+  const pos=x+j*.08,h=.399+.048*Math.sin(j*3.3)
+  box(p,boxes[j%6],pos,y+h/2,z,.074,h,.328)
+  box(p,ink,pos,y+.077,z-.167,.062,.019,.009)
+  box(p,milk,pos,y+h-.042,z-.167,.056,.03,.009)
+ }
+}
+for(const k of [-1,1]){
+ const shelf=group(games,k*2.852,0,3.78)
+ shelf.rotation.y=k*.289
+ box(shelf,mahogany,0,1.55,.294,1.46,3.1,.143)
+ for(let i of [-1,1])box(shelf,wood,i*.705,1.55,0,.088,3.1,.702)
+ for(let j=0;j<6;j++){
+  box(shelf,walnut,0,.14+j*.581,0,1.46,.082,.71)
+  if(j%2===0)disks(shelf,-.577,.184+j*.581,0,j===2?10:15)
+  else{
+   box(shelf,slate,0,.396+j*.581,0,1.15,.423,.53)
+   box(shelf,brass,0,.411+j*.581,-.274,.336,.091,.017)
+  }
+ }
+ shadow(games,k*2.8,3.25,2.3,1.47)
+ const speaker=group(games,k*1.565,0,3.15)
+ box(speaker,pine,0,.896,0,.626,1.79,.703)
+ box(speaker,slate,0,.9,-.356,.561,1.708,.038)
+ for(let y of [.431,1.04,1.518])for(let j=0;j<3;j++){
+  rod(speaker,[seam,ink,graphite][j],0,y,-.4-j*.023,(y>1.4?.119:.24)*[1,.89,.4][j],.044).rotation.x=PI/2
+ }
+ shadow(games,k*1.58,3,1,.97)
+}
+// Gently curved glass on a chunky 4:3 tube television.
+shadow(games,0,2.98,3.4,1.5)
+box(games,walnut,0,.353,3.32,2.46,.605,1.06)
+box(games,ink,0,.359,2.774,2.226,.448,.043)
+disks(games,-1.006,.147,2.73,7);disks(games,.614,.147,2.73,6)
+box(games,graphite,0,.307,2.69,1.027,.259,.36)
+box(games,black,0,.341,2.49,.58,.055,.02)
+for(let j=0;j<4;j++)box(games,j?steel:orange,.31+j*.048,.265,2.49,.029,.028,.019)
+box(games,wood,0,.69,3.28,2.553,.102,1.227)
+box(games,ink,0,.796,3.33,1.88,.158,.931)
+box(games,slate,0,1.624,3.395,2.24,1.59,1.077)
+box(games,graphite,0,1.623,2.834,2.336,1.578,.279)
+box(games,ink,0,1.675,2.68,1.943,1.379,.04)
+for(let k of [-1,1])for(let i=0;i<29;i++)box(games,black,k*1.06,1.087+i*.04,2.688,.117,.017,.017)
+for(let j=0;j<5;j++)box(games,j===4?honey:seam,.62+j*.079,.913,2.686,.049,.037,.023)
+sign(games,word('STEREO','#292a36','#9298a7',96,22),0,.907,2.678,.3,.064)
+const crt=texture(256,192,g=>{
+ sunset(g)
+ g.fillStyle='#0b1039';g.fillRect(62,133,132,24)
+ g.fillStyle='#fff7df';g.textAlign='center';g.font='bold 17px monospace';g.fillText('PRESS START',128,151)
+ g.fillStyle='#0c093a42';for(let y=0;y<192;y+=2)g.fillRect(0,y,256,1)
+},10,false)
+const glass=new T.PlaneGeometry(1.827,1.286,24,18),vertices=glass.attributes.position
+for(let i=0;i<vertices.count;i++){
+ const x=vertices.getX(i),y=vertices.getY(i)
+ vertices.setXYZ(i,x*(1-.075*y*y),y*(1-.042*x*x),.116*(1-x*x)*(1-2.34*y*y))
+}
+place(games,new T.Mesh(glass,crt),0,1.675,2.646).rotation.y=PI
+const tube=light(games,0xb199ff,2,0,1.54,2.23,3.68)
+animate.push(t=>{
+ if(!games.visible)return
+ const level=.94+.036*Math.sin(t*42)+.021*Math.cos(t*25)
+ crt.color.setRGB(level,level,level);tube.intensity=level*2.1
+})
+// Warm reading lamp and upholstered floor cushions.
+rod(games,brass,2.32,1.09,2.33,.032,2.17)
+rod(games,black,2.32,.049,2.33,.29,.079)
+place(games,new T.Mesh(new T.CylinderGeometry(.29,.476,.61,14),honey),2.32,2.23,2.33)
+rod(games,white,2.32,1.92,2.33,.439,.015)
+light(games,0xff762c,5.34,2.32,1.829,2.17,4.89)
+light(games,0x4a8cff,4.1,-2.38,2.29,2.33,4.67)
+for(let k of [-1,1]){
+ const c=group(games,2.12*k,0,.652+k*.312)
+ c.rotation.y=k*.41
+ const fabric=k<0?'#30606f':'#b85428'
+ shadow(c,0,0,2.1,1.79,.084)
+ orb(c,fabric,0,.339,0,.776,.341,.778)
+ orb(c,fabric,.248*k,.558,-.236,.57,.58,.559)
+ orb(c,k<0?'#f19b55':'#edd395',.041*k,.647,.011,.438,.167,.433).rotation.z=k*1.013
+}
+// The grey disc console, its flip lid, ports, and two wired pads.
+function wire(points,r=.015){
+ const curve=new T.CatmullRomCurve3(points.map(v=>new T.Vector3(...v)))
+ place(games,new T.Mesh(new T.TubeGeometry(curve,36,r,6,false),mats.get(ink)))
+}
+wire([[.217,.17,2.078],[.623,.116,2.28],[1.25,.096,2.381],[1.324,.088,2.685],[1.193,.772,3.14],[.97,1.051,3.421]])
+shadow(games,0,1.741,1.68,1.198,.081)
+box(games,seam,0,.142,1.74,1.082,.116,.782)
+box(games,plastic,0,.213,1.74,1.126,.119,.817)
+rod(games,seam,0,.281,1.74,.338,.021)
+rod(games,'#d0cfc7',0,.296,1.74,.323,.031)
+for(let i=0;i<3;i++)box(games,[red,'#d59f23',aqua][i],-.032+i*.032,.314,1.74,.028,.007,.09-i*.021)
+for(let k of [-1,1]){
+ rod(games,'#8c8c88',k*.43,.279,1.466,.071,.021)
+ rod(games,plastic,k*.43,.293,1.466,.057,.015)
+ for(let i=0;i<12;i++)box(games,seam,k*.47,.274,1.652+i*.032,.126,.005,.009)
+ box(games,seam,k*.209,.207,1.327,.359,.091,.021)
+ box(games,ink,k*.209,.223,1.313,.291,.017,.014)
+ box(games,black,k*.209,.164,1.284,.149,.063,.087)
+ wire([[k*.209,.167,1.25],[k*.244,.101,1.036],[k*.493,.101,.917],[k*.913,.102,1.194],[k*.997,.102,.72],[k*.679,.127,.474],[k*.624,.157,.259]])
+ const pad=group(games,k*.588,.164,.14);pad.rotation.y=k*.28
+ shadow(pad,0,0,.949,.645,-.077)
+ box(pad,plastic,0,0,0,.413,.099,.186)
+ for(let a of [-1,1]){
+  rod(pad,plastic,a*.205,0,0,.134,.123)
+  orb(pad,plastic,a*.262,-.018,-.114,.091,.068,.175).rotation.y=-a*.371
+  box(pad,slate,a*.046,.054,0,.054,.014,.021)
+ }
+ for(let j=0;j<2;j++)box(pad,slate,.204,.071,0,j?.167:.055,.021,j?.055:.167)
+ for(let j=0;j<4;j++){
+  const x=-.204+.071*Math.cos(j*PI/2),z=.071*Math.sin(j*PI/2)
+  rod(pad,black,x,.069,z,.03,.025)
+  rod(pad,['#ef77a2','#71d6af','#ef5252','#6fa2ed'][j],x,.084,z,.018,.006)
+ }
+}
+box(games,glow('#60f669'),.435,.278,1.366,.059,.014,.018)
+light(games,0xffcfad,1.26,0,1.35,-.48,3.21)
+batch(games)
+
 const hand=group(lobby)
 link(hand,'#283139',[.55,-.69,1],[.085,-.126,.35],.102)
 orb(hand,skin,.063,-.096,.288,.086,.064,.143)
@@ -513,7 +681,8 @@ function tone(f,d,v=.22,end=f,type='sine'){
  a.connect(g).connect(volume);a.start();a.stop(t+d)
 }
 $('sound').onclick=()=>{sound();if(!volume)return;on=!on;volume.gain.value=on?.32:0;$('sound').setAttribute('aria-pressed',on);$('sound').lastChild.textContent=on?'Sound on':'Muted';tone(640,.24)}
-const names=['Mokosh Threads','Unemployed Kittens','Expirius Hair Transplant','Wantwotwee']
+const names=['Mokosh Threads','Unemployed Kittens','Expirius Hair Transplant','Wantwotwee','Games room']
+const hashes=['#floor-3','#floor-2','#floor-1','#floor-0','#floor-b1']
 const urls=[...document.querySelectorAll('.card')].map(a=>a.href)
 let mode='start',floor=0,yaw=0,pitch=0,drag=null,active=null,run=0,stride=0,prev=0
 let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches && !location.hash.startsWith('#floor-')
@@ -533,7 +702,15 @@ function move(dt){
  if(Math.abs(pos.x)<=limit(pos.z+dz))pos.z=Math.max(-3,pos.z+dz)
  else if(forward&&!side)pos.x-=Math.sign(pos.x)*step
  if(!reduced){stride+=dt*10;pos.y=1.59+.018*Math.sin(stride)}
- if(pos.z>=exitZ)leave()
+ if(floor===4){
+  pos.z=Math.min(pos.z,3.18)
+  const approach=T.MathUtils.smoothstep(pos.z,-.65,3.18)
+  pos.x=T.MathUtils.clamp(pos.x,-2.55+approach*1.43,2.55-approach*1.43)
+  if(pos.z>=3.18){
+   if(Math.abs(pos.x)<.86)leave()
+   else if(forward>0&&!side)pos.x-=Math.sign(pos.x)*step
+  }
+ }else if(pos.z>=exitZ)leave()
 }
 camera.rotation.order='YXZ'
 function tween(ms,fn){return new Promise(resolve=>{active={ms,start:performance.now(),fn,resolve}})}
@@ -548,7 +725,9 @@ function render(t){
  }
  if(mode==='floor'){
  move(dt)
- camera.rotation.set(pitch,PI+yaw,0)
+ const lean=floor===4?T.MathUtils.smoothstep(camera.position.z,-.65,3.18):0
+ camera.rotation.set(pitch-.38*lean,PI+yaw,0)
+ $('caption').style.opacity=String(1-T.MathUtils.smoothstep(camera.position.z,-1.48,.18)*(floor===4?1:0))
  if(!reduced)animate.forEach(fn=>fn(t/1000))
  }
  if(t-lastDraw<(mode==='start'?500:32))return
@@ -568,7 +747,7 @@ setInterval(()=>{
 },980)
 function select(n){
  floor=n;rooms.forEach((r,i)=>r.visible=n===i);lobby.visible=false
- display.material=word(n===3?'G':'▼ 0'+(3-n),'#0f0804','#ff691c',128,42,false)
+ display.material=word(n===4?'B1':n===3?'G':'▼ 0'+(3-n),'#0f0804','#ff691c',128,42,false)
  display.rotation.y=PI
 }
 function stop(){run++;active=null;release();hand.visible=false;drag=null;$('quiet').hidden=true;$('skip').hidden=$('choices').hidden=$('enter').hidden=$('status').hidden=true}
@@ -576,10 +755,10 @@ function arrive(n){
  if(n<0){history.replaceState(null,'',location.pathname);location.reload();return}
  stop();select(n);openDoors(1);stride=pitch=yaw=0;mode='floor'
  camera.position.set(0,1.59,-2.35);camera.rotation.set(0,PI,0)
- $('num').textContent=n===3?'Ground floor':'Floor 0'+(3-n)
- $('name').textContent=names[n];$('down').hidden=n===3;$('choices').hidden=false
- $('hint').textContent=n===3?'Hold ↑ for portfolio · Drag to look':'Hold ↑ to visit · Drag to look'
- history.replaceState(null,'','#floor-'+(3-n));tone(880,1.4)
+ $('num').textContent=n===4?'Basement · B1':n===3?'Ground floor':'Floor 0'+(3-n)
+ $('name').textContent=names[n];$('down').hidden=n===4;$('down').textContent=n===3?'↓ Games room':'↓ Next floor';$('choices').hidden=false
+ $('hint').textContent=n===4?'Walk to the console · Drag to look':n===3?'Hold ↑ for portfolio · Drag to look':'Hold ↑ to visit · Drag to look'
+ history.replaceState(null,'',hashes[n]);tone(880,1.4)
 }
 async function ride(n){
  sound();stop();mode='ride';floor=n
@@ -627,7 +806,21 @@ function portfolio(){
 }
 async function leave(){
  if(mode!=='floor')return
- sound();stop();mode='walk';let z=camera.position.z,y=yaw,p=pitch
+ sound();stop();mode='walk'
+ if(floor===4){
+  if(!reduced){
+   const x=camera.position.x,y=camera.position.y,angle=camera.rotation.x
+   await tween(1250,q=>{
+    camera.position.set(x*(1-q),y+(.96-y)*q,3.18+.19*q)
+    camera.rotation.set(angle+(.105-angle)*q,PI+yaw*(1-q),0)
+   })
+  }
+  tone(440,.24);tone(660,.44)
+  if(!reduced)await tween(460,()=>{})
+  location.assign('games/')
+  return
+ }
+ let z=camera.position.z,y=yaw,p=pitch
  if(!reduced){tone(97,.32,.4,42);await tween(1080,q=>{camera.position.z=z+.39*q;camera.rotation.set(p*(1-q),PI+y*(1-q),0)})}
  if(floor===3){location.hash='projects';portfolio();return}
  mode='redirect';$('status').textContent='Taking you to '+new URL(urls[floor]).hostname+'…';$('status').hidden=false
@@ -671,7 +864,7 @@ onblur=release
 document.addEventListener('visibilitychange',release)
 function route(){
  $('ride').hidden=false;document.querySelector('main').hidden=true
- if(/^#floor-[0-3]$/.test(location.hash))arrive(3-Number(location.hash.at(-1)))
+ if(hashes.includes(location.hash))arrive(hashes.indexOf(location.hash))
  else if(location.hash){portfolio();if(location.hash!=='#projects')document.getElementById(location.hash.slice(1))?.scrollIntoView()}
  else if(mode!=='start')location.reload()
  if(volume&&mode!=='portfolio')volume.gain.value=on?.32:0
