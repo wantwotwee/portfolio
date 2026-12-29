@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jiangshi Escape · Wantwotwee</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<canvas id="view" aria-label="Jiangshi Escape first person game"></canvas>
+<div id="hud" hidden>
+ <div id="shade"></div>
+ <div id="hands"><img id="left" src="left.webp" alt=""><img id="right" src="right.webp" alt=""><img id="release" src="throw.webp" alt=""></div>
+ <div id="entry" hidden></div><div id="sight"></div><div id="feedback"></div><div id="warning"></div>
+ <header><div><small id="area"></small><b id="metres"></b><div id="bar"><i></i></div></div>
+ <div id="ammo"></div><button id="pause" aria-label="Pause">Ⅱ</button></header>
+ <div id="wind"><i></i></div>
+ <div id="keys"><span>W/S · Forward/back &nbsp; A/D · Left/right &nbsp; ↑ ↓ ← → · Look</span> Shift · Sprint &nbsp; Q · Turn &nbsp; R · Reload &nbsp; <span id="charge"></span></div>
+ <div id="mobile">
+ <div id="stick"><i></i></div>
+ <button id="cast">Throw</button><button id="flip">180°</button>
+ <button id="refill">Reload</button><button id="ring">Bell</button>
+ </div>
+</div>
+<section>
+ <nav><a href="../">‹ &nbsp; Games room</a><button id="audio">Sound on</button></nav>
+ <article>
+ <small id="tag">A Day in the Life of a Supernatural Spirit</small>
+ <h1>Jiangshi<br><em>Escape</em></h1>
+ <p id="goal">Reach the temple 500 metres away. One touch ends your escape.</p>
+ <p id="how"></p>
+ <button id="go" disabled>Loading…</button><button id="again" hidden>Restart</button>
+ <div id="best"></div>
+ </article>
+</section>
+<script type="module" src="play.js"></script>
+</html>

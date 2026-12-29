@@ -3,5 +3,8 @@ export const games = [{
   image:'./pontianak-hunt/card.webp', note:'Fly as the Pontianak or drive to safety · Keyboard or touch'
 },{
   title:'Toyol Heist', url:'./toyol-heist/',
-  image:'./toyol-heist/card.webp?v=2', note:'Steal valuables and slip past patrols · Keyboard or touch'
+  image:'./toyol-heist/gameplay.jpg', note:'Steal valuables and slip past patrols · Keyboard or touch'
+},{
+  title:'Jiangshi Escape', url:'./jiangshi-escape/',
+  image:'./jiangshi-escape/card.webp', note:'Throw talismans and reach the temple · Keyboard or touch'
 }]
