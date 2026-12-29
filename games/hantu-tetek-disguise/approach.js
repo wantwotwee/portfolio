@@ -42,7 +42,7 @@ function approach(t,walk=plan,frame=$('walker'),lane=0,front=true){
  frame.style.opacity=.85+.15*coat
  const actor=frame.firstElementChild
  const travel=Math.min(3.2,950*(.4+1.2*p)/(walk.limit*(2.12+walk.stage*.13)*height))
- drawStep(walk.rig,reduced.matches?0:step,travel)
+ drawStep(walk.rig,step,travel,reduced.matches)
  actor.style.filter='brightness('+(clear*.96)+') saturate('+clear+') blur('+(1-clear)*1.25+'px)'
  if(!front)return
  $('haze').style.opacity=.13+.28*(1-clear)+.44*mist

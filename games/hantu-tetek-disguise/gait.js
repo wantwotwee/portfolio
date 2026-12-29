@@ -37,13 +37,14 @@ function rig(id,actor=$('person')){
  }
  return {ctx:canvas.getContext("2d"),tile,id,profile,seams,mid}
 }
-function drawStep(rig,step,travel){
+function drawStep(rig,step,travel,quiet=false){
  const {tile,id,profile}=rig
  const [hip,start,span]=profile||[50,64,0,50]
  const angle=step*Math.PI
  const swing=Math.cos(angle),pass=Math.sin(angle),rise=Math.abs(pass)
- const lift=rise*1.65
- const sway=pass*(profile ? .5 : 1.35)
+ // Keep the footfall cycle in sync with the sound even with reduced motion.
+ const lift=rise*(quiet ? .48 : 1.65)
+ const sway=quiet ? 0 : pass*(profile ? .5 : 1.35)
  const ctx=rig.ctx
  ctx.setTransform(size/100,0,0,size/100,0,0)
  ctx.clearRect(0,0,100,100)
@@ -80,6 +81,6 @@ function drawStep(rig,step,travel){
   }
  }
  ctx.translate(hip,start)
- ctx.rotate(pass*.019)
+ if(!quiet)ctx.rotate(pass*.019)
  ctx.drawImage(tile,0,0,size,(start+1)/unit,-hip,-start,100,start+1)
 }

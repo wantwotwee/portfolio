@@ -55,3 +55,27 @@ for(const time of [0,2.5,5.99]){
  assert.deepEqual([...scope.attempt(0,time)],[1,-50,0,3,1])
 }
 console.log('Passed early, middle and last-second closes with duplicate input')
+// Motion preferences may soften the upper body but must never pin the gait.
+vm.runInNewContext(`
+function sampleSteps(quiet){
+ reduced.matches=quiet
+ phase='intro'
+ const steps=[]
+ drawStep=(rig,step,travel,soft)=>steps.push([step,soft])
+ const frame={style:{},firstElementChild:{style:{}}}
+ document.getElementById=()=>({style:{}})
+ for(const stage of [0,1,2]){
+  const walk=journey(stage)
+  for(const t of [0,.25,.5])approach(t,walk,frame)
+ }
+ return steps
+}
+`,scope)
+for(const quiet of [true,false]){
+ const steps=scope.sampleSteps(quiet)
+ for(let i=0;i<steps.length;i++){
+  assert.equal(steps[i][1],quiet)
+  if(i%3)assert(steps[i][0]>steps[i-1][0])
+ }
+}
+console.log('Walking advances with both motion preferences at every stage')
