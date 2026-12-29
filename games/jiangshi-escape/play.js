@@ -1,4 +1,5 @@
-import {world} from './world.js'
+import {opening} from './story.js'
+import {world} from './world.js?v=2'
 import {create,dt,tick,clamp,angle,reload,turn,fire,bell,zones,district,capacity} from './combat.mjs'
 const $=s=>document.querySelector(s),view=$('#view'),menu=$('section'),hud=$('#hud')
 const keys=new Set()
@@ -46,9 +47,22 @@ function sounds(){
 function resetInput(){
  keys.clear();move=look=trigger=null;$('#stick').style.top=$('#stick').style.left=$('#stick i').style.transform=''
 }
+let intro
+function finishIntro(){
+ if(mode!=='intro')return
+ intro=null
+ $('#film').hidden=true
+ start()
+}
+$('#skip').onclick=finishIntro
 function start(resume=false){
  if(!world3d)return
  if(window.AudioContext){ctx??=new AudioContext();ctx.resume()}
+ if(mode==='menu'){
+  mode='intro';menu.hidden=true;resetInput()
+  intro=opening(world3d,tone)
+  return
+ }
  if(!resume){
   g=create();world3d.props(g);gesture=-1;hit=until=death=0
   message(touch?'Push the stick to walk':'WASD to walk · Arrow keys to look around',1.55)
@@ -80,6 +94,13 @@ window.onblur=()=>stop(true)
 document.onvisibilitychange=()=>{if(document.hidden)stop(true)}
 document.onpointerlockchange=()=>{if(!document.pointerLockElement&&mode==='play')stop(true)}
 window.onkeydown=e=>{
+ if(mode==='intro'){
+  if(['Space','Escape','Enter'].includes(e.code)){
+   e.preventDefault()
+   if(!e.repeat)finishIntro()
+  }
+  return
+ }
  if(mode!=='play')return
  if(e.code==='Escape'){stop(true);return}
  if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault()
@@ -128,7 +149,10 @@ document.onmousemove=e=>{
 function release(e){
  if(e.pointerId===move?.id){move=null;$('#stick').style.left=$('#stick').style.top=$('#stick i').style.transform=''}
  if(e.pointerId===look?.id){
-  if(look.tap&&e.type==='pointerup')fire(g)
+  if(look.tap&&e.type==='pointerup'){
+   fire(g)
+   try{view.requestPointerLock?.()?.catch(()=>{})}catch{}
+  }
   look=null
  }
  if(e.pointerId===trigger)trigger=null
@@ -178,6 +202,10 @@ function render(){
 const key=k=>Number(keys.has(k))
 function frame(now){
  requestAnimationFrame(frame)
+ if(mode==='intro'){
+  if(intro(now))finishIntro()
+  return
+ }
  if(mode!=='play')return
  acc+=clamp((now-last)/1000,0,.12);last=now
  const input={right:move?.dx??key('KeyD')-key('KeyA'),forward:move?.dz??key('KeyW')-key('KeyS'),

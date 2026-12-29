@@ -85,3 +85,11 @@ header b{display:block;font:normal clamp(20px,3.3vh,34px) Georgia}
  #keys span:first-child{display:block;margin:0}
  #wind{bottom:max(9%,43px)}
 }
+#film{position:fixed;inset:0;--veil:1;background:linear-gradient(#020710db,transparent 26%,transparent 49%,#020710f7 96%),radial-gradient(ellipse,transparent 42%,#010613ad);text-shadow:0 2px 8px #02060c}
+#film:before{content:"";position:absolute;inset:0;background:#020710;opacity:var(--veil);pointer-events:none}
+#stamp,#skip{position:absolute;top:max(4vh,env(safe-area-inset-top));right:max(4vw,env(safe-area-inset-right))}
+#stamp{left:max(5vw,env(safe-area-inset-left));right:100px;padding-top:12px}
+#skip{min-height:44px;min-width:78px}
+#caption{position:absolute;bottom:max(9vh,env(safe-area-inset-bottom));width:min(88%,700px);left:50%;transform:translateX(-50%);margin:0;text-align:center;text-wrap:balance;font:normal clamp(20px,3.5vh,32px)/1.32 Georgia,serif}
+#progress{position:absolute;bottom:0;height:3px;width:100%;background:var(--gold);transform:scaleX(0);transform-origin:left}
+@media(max-height:490px){#caption{font-size:17px;bottom:6vh;width:min(84%,570px)}}

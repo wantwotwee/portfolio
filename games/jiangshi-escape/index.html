@@ -4,8 +4,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Jiangshi Escape · Wantwotwee</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <canvas id="view" aria-label="Jiangshi Escape first person game"></canvas>
+<div id="film" hidden aria-label="Jiangshi Escape introduction">
+ <small id="stamp"></small>
+ <button id="skip" aria-label="Skip introduction">Skip ›</button>
+ <p id="caption" aria-live="polite"></p>
+ <div id="progress"></div>
+</div>
 <div id="hud" hidden>
  <div id="shade"></div>
  <div id="hands"><img id="left" src="left.webp" alt=""><img id="right" src="right.webp" alt=""><img id="release" src="throw.webp" alt=""></div>
@@ -31,5 +37,5 @@
  <div id="best"></div>
  </article>
 </section>
-<script type="module" src="play.js"></script>
+<script type="module" src="play.js?v=2"></script>
 </html>

@@ -454,7 +454,7 @@ export async function world(canvas){
   scene.fog.density=.044+.009*cold
   scene.fog.color.setRGB(.117-.045*cold,.208+.023*cold,.343-.042*cold)
   const bob=Math.sin(g.travel*3.8)*.017
-  camera.position.set(g.x,eye+bob,-g.z);camera.rotation.set(g.pitch,-g.yaw,0,'YXZ')
+  camera.position.set(g.x,g.cameraY??eye+bob,-g.z);camera.rotation.set(g.pitch,-g.yaw,0,'YXZ')
   sky.position.copy(camera.position)
   for(const chunk of chunks){
    const distance=Math.abs(chunk.position.z+g.z)
@@ -493,7 +493,10 @@ export async function world(canvas){
     const d=Math.max(.34,s.d-j*.21),f=Math.exp(-d*1.35)
     const m=j?trail[j-1]:card
     m.position.set(s.x+s.dx*d+.31*f*s.dz,eye+s.pitch*d-.2*f,-s.z-s.dz*d+.31*f*s.dx)
-    if(j)m.scale.setScalar(.162-j*.014)
+    if(j){
+     m.visible=!s.casting||d>.65
+     m.scale.setScalar(.162-j*.014)
+    }
    }
   }
   for(const m of sparks){
