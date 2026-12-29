@@ -11,14 +11,13 @@
 body{min-height:100vh;background:#100f1a}
 header,main{width:min(1160px,92%);margin:auto;padding:30px 0}
 header{border-bottom:1px solid #ffffff26}
-#hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5vw;padding:5vh 0}
+#hero{padding:3vh 0 0}
 h1#title{margin:12px 0 30px;line-height:.95;font-size:clamp(56px,8vw,104px);letter-spacing:-.065em}
-canvas{display:block;width:100%;image-rendering:pixelated;border:10px solid #282638;border-radius:18px;box-shadow:0 0 80px #60449e33}
 #collection{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
 #collection a{padding:22px;border:1px solid #aca4d244}
 #collection a:hover{border-color:var(--hot)}
 #empty{color:#fff1da;border-left:3px solid var(--hot);padding-left:16px;line-height:1.6;max-width:28ch}
-@media(max-width:680px){#hero{grid-template-columns:1fr;gap:26px;padding:2vh 0}#hero canvas{max-width:400px}header{padding:18px 0}}
+@media(max-width:680px){#hero{padding:2vh 0 0}header{padding:18px 0}}
 #collection a{display:grid;gap:12px;font-size:26px;max-width:490px;border-radius:16px}
 #collection img{width:100%;border-radius:8px}
 #collection small{font:14px Plex;color:#ffe1bf}
@@ -31,14 +30,11 @@ canvas{display:block;width:100%;image-rendering:pixelated;border:10px solid #282
 <section id="hero">
 <div><small>Mezzanine · M</small><h1 id="title">Games room</h1>
 <p id="empty">Choose a game and play right here in your browser.</p></div>
-<canvas id="screen" width="256" height="192" role="img" aria-label="A pixel-art sunset over a mountain lake"></canvas>
 </section>
 <h2>A Day in the Life of a Supernatural Spirit</h2><section id="collection" aria-label="Browser games"></section>
 </main>
 <script type="module">
-import {sunset} from './landscape.js'
 import {games} from './library.js?v=2'
-sunset(document.getElementById('screen').getContext('2d'))
 
 for(const game of games){
  const card=document.createElement('a')
