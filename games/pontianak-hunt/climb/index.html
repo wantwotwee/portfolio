@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pontianak Fly · Vertical Hunt</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#030b10;color:#fff6df;font-family:Georgia,serif;overflow:hidden;display:grid;place-items:center;height:100dvh;touch-action:none;user-select:none}
+body:before{content:'';position:fixed;inset:-30px;background:center/cover url(jungle.webp);filter:blur(14px) brightness(.4)}
+main{position:relative;width:min(100vw,56.25dvh);aspect-ratio:9/16;box-shadow:0 0 55px #000;container-type:inline-size}
+canvas{width:100%;height:100%;display:block}
+button,a{background:none;border:0;color:inherit;cursor:pointer;text-decoration:none;font:600 13px system-ui;touch-action:manipulation}
+[hidden]{display:none!important}
+#pause{position:absolute;right:0;top:0;font-size:max(15px,4cqw);width:max(40px,12cqw);height:max(40px,14cqw)}
+section{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:linear-gradient(#01081244,#030e18db 32%,#03101ad9 57%,#03091422);text-shadow:0 2px 8px #000}
+nav{position:absolute;top:3%;width:90%;display:flex;justify-content:space-between;align-items:center}
+nav>*{font-size:max(11px,3cqw);padding:6px}
+small{color:#ffd796;font:600 2.8cqw system-ui;letter-spacing:.27em;text-transform:uppercase}
+h1{font:normal 12cqw/1 Georgia;margin:3cqw 0 2cqw;letter-spacing:-.05em}
+em{color:#ffd796}
+p{font:400 max(11px,3.55cqw)/1.6 system-ui;white-space:pre-line;margin:2cqw 0 5cqw}
+#go{border:1px solid #fff0bf;background:linear-gradient(#ffe3ab,#deb16e);color:#231a10;padding:3.3cqw 8cqw;font-size:max(11px,3cqw);text-transform:uppercase;letter-spacing:.16em;border-radius:50px;box-shadow:0 4px 22px #0007}
+#record{font:italic max(11px,3.6cqw) Georgia;margin-top:4cqw;color:#fadaab}
+aside{position:fixed;bottom:10%;font:italic 19px Georgia;color:#fff6dfaa;pointer-events:none}
+#left{right:72%}#right{left:72%}
+@media(max-aspect-ratio:13/10){aside{display:none}}
+@media(orientation:landscape) and (max-height:540px){
+ aside{font-size:15px}
+ #left{right:79%}#right{left:79%}
+ #go{min-height:40px}p{line-height:1.4}
+}
+</style>
+<main>
+<canvas aria-label="Climb the forest and hunt passengers on the highway"></canvas>
+<button id="pause" hidden aria-label="Pause">Ⅱ</button>
+<section>
+<nav><a href="../">‹ Choose role</a><button id="sound">Sound on</button></nav>
+<small>Vertical hunt</small>
+<h1>Pontianak <em>Fly</em></h1>
+<p></p>
+<button id="go" disabled>Loading…</button>
+<div id="record"></div>
+</section>
+</main>
+<aside id="left"></aside><aside id="right"></aside>
+<script type="module" src="play.js"></script>
+</html>

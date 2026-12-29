@@ -1,0 +1,48 @@
+*{box-sizing:border-box}body{margin:0;overflow:hidden;color:#fff8ea;background:#081a2c;font:16px system-ui;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas,section,#sky{position:fixed;inset:0;width:100%;height:100%}
+#sky{width:130%;left:-15%;height:75%;object-fit:cover;object-position:center top}
+#cab,#hud{pointer-events:none}
+button,a{pointer-events:auto;font:inherit;color:inherit;text-decoration:none;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+button{border-radius:40px;background:#041422bd;border:1px solid #fff6;padding:0 20px;height:46px}
+#menu{background:linear-gradient(90deg,#020d17f5,#041424c9 32%,transparent 76%);padding:0 7%;align-content:center}
+a,small,#guide{font:bold 12px system-ui;text-transform:uppercase;letter-spacing:.13em}
+a{position:absolute;top:5%}
+article{max-width:40vw}
+small,i,em,#result{color:#ffda98}
+h1{font:normal clamp(52px,min(7.8vw,13vh),136px)/.92 Georgia;letter-spacing:-.055em;margin:4vh 0 3vh}
+p{font:clamp(16px,2.45vh,22px)/1.43 Georgia;max-width:385px;margin:0 0 4vh}
+#start{background:#ffdeaa;color:#162431;border:1px solid #ffedbd;height:52px;padding:0 28px;font-weight:650}
+#start:hover{background:#fff4d4}
+#guide{margin:18px 0 0;font-size:11px;line-height:1.75;letter-spacing:.06em}
+header{position:absolute;top:max(3%,env(safe-area-inset-top));right:3%;display:flex;align-items:center;gap:2vw;font:bold clamp(18px,3.6vh,32px) Georgia;text-shadow:0 2px 5px black}
+header small{font-size:10px}#pause{padding:0;width:44px;height:44px;font:18px system-ui}
+#cue,#result{position:absolute;text-align:center;width:100%;text-shadow:0 1px 5px #000,0 0 14px black}
+#cue{top:24%;font:600 clamp(15px,3vmin,28px) system-ui;letter-spacing:.06em}
+#cue.hot{color:#ffdc91}
+#result{bottom:34%;font:italic bold clamp(20px,4vmin,38px) Georgia}
+#buttons{display:none;position:absolute;bottom:max(4%,env(safe-area-inset-bottom));width:100%;justify-content:space-between;padding:0 3%}
+#buttons button{width:clamp(64px,11vw,94px);height:clamp(58px,13vh,84px);padding:0;margin:0 3px;font-weight:650}
+#buttons div:first-child button{font:40px Georgia}
+#buttons button.on,[data-key=Space]{background:#ffda99db;border-color:#ffeba9;color:#171e29}
+#buttons button.on{box-shadow:0 0 20px #ffda90;background:#fff4d3}
+@media(pointer:coarse),(max-width:740px){#buttons{display:flex}}
+@media(orientation:portrait){
+#menu{background:linear-gradient(#010a1799,transparent 20%,#041323ed 62%);align-content:end;padding-bottom:7vh}
+article{max-width:100%}h1{font-size:11vw;margin:2vh 0}br{display:none}i:before{content:' '}p{font-size:17px;margin-bottom:2vh}
+header{font-size:18px}header small{display:none}header{gap:3vw;font-size:16px}header div:before{content:"★ ";color:#ffda98}#result{bottom:44%}
+#buttons button{width:18vw;font-size:14px}
+}
+@media(max-height:520px) and (orientation:landscape){
+article{max-width:53vw;margin-top:10vh}h1{font-size:10vh;margin:3vh 0}br{display:none}i:before{content:' '}p{font-size:14px;margin-bottom:3vh}#start{height:40px}#guide{margin-top:8px;font-size:10px}#cue{top:20%}}
+#seats,#danger,#flash{position:absolute;text-shadow:0 2px 5px black}
+#seats{right:4%;top:max(12%,calc(46px + max(3%,env(safe-area-inset-top))));color:#ffdfac;font:600 clamp(13px,2.2vh,18px) system-ui}
+#danger,#flash{left:50%;transform:translateX(-50%);white-space:nowrap}
+#danger{top:33%;background:#210f0bdd;color:#ffe0b7;font:600 clamp(14px,2.6vmin,24px) system-ui;padding:5px 13px;border-radius:12px;border:1px solid #f5986055}
+#danger:empty{display:none}
+#flash{top:48%;font-weight:bold;background:#681223eb;box-shadow:0 0 28px #ff5353ab}
+@media(orientation:portrait){#danger{top:29%}#flash{top:46%}}
+#film:after{content:'';position:absolute;inset:0;background:linear-gradient(#010713c9,transparent 25%,transparent 65%,#000712ed);pointer-events:none}
+#stamp,#skip,#caption{position:absolute;z-index:1;text-shadow:0 2px 8px black}
+#stamp{top:max(6%,env(safe-area-inset-top));left:5%;max-width:60%}
+#skip{right:5%;top:max(4%,env(safe-area-inset-top))}
+#caption{bottom:max(8%,env(safe-area-inset-bottom));left:5%;width:90%;text-align:center;text-wrap:balance;font:italic clamp(19px,4vmin,34px)/1.28 Georgia,serif}

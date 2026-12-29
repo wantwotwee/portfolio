@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pontianak Hunt · Wantwotwee</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="game.css">
+<canvas aria-label="Fly through flowering branches and avoid bare branches"></canvas>
+<div id="wash"></div>
+<section id="chooser" aria-label="Choose your role">
+<a href="../">‹ &nbsp; Games room</a>
+<button id="start" disabled>Original flight ↗</button>
+<div class="mast"><h1>Pontianak <em>Hunt</em></h1></div>
+<div class="roles">
+<a class="role" href="./climb/">
+<img src="fly-art.webp" alt="">
+<span class="roleName">Pontianak</span>
+<span class="roleAction">Fly <span aria-hidden="true">→</span></span>
+</a>
+<a class="role" id="human" href="./human/">
+<img src="drive-art.webp" alt="">
+<span class="roleName">Human</span>
+<span class="roleAction">Drive <span aria-hidden="true">→</span></span>
+</a>
+</div>
+</section>
+<section id="menu" hidden>
+<a href="../">‹ &nbsp; Games room</a>
+<article>
+<small id="eyebrow">A Day in the Life of a Supernatural Spirit</small>
+<h1 id="title">Pontianak<br><i>Hunt</i></h1>
+<p id="desc">Fly as the Pontianak or take the wheel as a human.</p>
+<button id="resume"></button>
+<a id="switchRole" href="./human/">Human · Drive →</a>
+<div id="guide"></div>
+</article>
+</section>
+<section id="hud" hidden>
+<div id="health" aria-label="Lives"></div><div id="time"></div>
+<div id="count"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="6" r="5"/><path d="M2 22Q2 12 12 12T22 22Z"/></svg><span></span></div>
+<button id="pause" aria-label="Pause">Ⅱ</button>
+<div id="signal" role="status"></div>
+<div id="hunt" role="status" hidden></div>
+<div id="meter"><div></div></div>
+</section>
+<section id="film" hidden>
+<button id="skip">Skip ›</button>
+<div id="caption" aria-live="polite"></div>
+</section>
+<script type="module" src="game.js"></script>
+</html>

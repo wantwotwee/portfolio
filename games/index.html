@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Games room — Wantwotwee</title>
-<meta name="description" content="Browser games by Wantwotwee. The first game is coming soon.">
+<meta name="description" content="Browser games by Wantwotwee. Play Pontianak Hunt as a spirit hunting passengers or a driver racing to save them.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../lift/style.css?v=2">
 <style>
@@ -19,6 +19,9 @@ canvas{display:block;width:100%;image-rendering:pixelated;border:10px solid #282
 #collection a:hover{border-color:var(--hot)}
 #empty{color:#fff1da;border-left:3px solid var(--hot);padding-left:16px;line-height:1.6;max-width:28ch}
 @media(max-width:680px){#hero{grid-template-columns:1fr;gap:26px;padding:2vh 0}#hero canvas{max-width:400px}header{padding:18px 0}}
+#collection a{display:grid;gap:12px;font-size:26px;max-width:490px;border-radius:16px}
+#collection img{width:100%;border-radius:8px}
+#collection small{font:14px Plex;color:#ffe1bf}
 </style>
 </head>
 <body>
@@ -27,20 +30,25 @@ canvas{display:block;width:100%;image-rendering:pixelated;border:10px solid #282
 <main>
 <section id="hero">
 <div><small>Mezzanine · M</small><h1 id="title">Games room</h1>
-<p id="empty">No games yet. The first one will be playable here in your browser.</p></div>
+<p id="empty">Choose a game and play right here in your browser.</p></div>
 <canvas id="screen" width="256" height="192" role="img" aria-label="A pixel-art sunset over a mountain lake"></canvas>
 </section>
-<section id="collection" aria-label="Browser games"></section>
+<h2>A Day in the Life of a Supernatural Spirit</h2><section id="collection" aria-label="Browser games"></section>
 </main>
 <script type="module">
 import {sunset} from './landscape.js'
-import {games} from './library.js'
+import {games} from './library.js?v=2'
 sunset(document.getElementById('screen').getContext('2d'))
-document.getElementById('empty').hidden=games.length>0
+
 for(const game of games){
  const card=document.createElement('a')
  card.href=game.url
- card.textContent=game.title+' ↗'
+ const image=new Image()
+ image.src=game.image
+ image.alt=''
+ const note=document.createElement('small')
+ note.textContent=game.note
+ card.append(image,game.title+' ↗',note)
  document.getElementById('collection').append(card)
 }
 </script>

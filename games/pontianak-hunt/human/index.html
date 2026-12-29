@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Don't Look Back · Pontianak Hunt</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="drive.css">
+<img id="sky" alt="">
+<canvas id="world" aria-label="Drive along a Malaysian mountain road"></canvas>
+<canvas id="cab" aria-hidden="true"></canvas>
+<section id="hud" hidden>
+<header><span id="clock"></span><div><small>Score</small> <b id="score">0</b> <em id="combo"></em></div><button id="pause" aria-label="Pause">Ⅱ</button></header>
+<div id="seats"></div>
+<div id="danger"></div>
+<button id="flash" hidden></button>
+<div id="cue"></div>
+<div id="result" aria-live="polite"></div>
+<div id="buttons">
+<div><button data-key="ArrowLeft" aria-label="Left">‹</button><button data-key="ArrowRight" aria-label="Right">›</button></div>
+<div><button data-key="ArrowDown">Brake</button><button data-key="Space">Drift</button></div>
+</div>
+</section>
+<section id="menu">
+<a href="../">‹ &nbsp; Pontianak Hunt</a>
+<article>
+<small id="tag">Human mode &nbsp; / &nbsp; Night chase</small>
+<h1 id="title">Don’t Look<br><i>Back</i></h1>
+<p id="info">90 seconds to dawn. Protect six passengers. Dodge hazards and drift to keep her back. Flash your headlights when she attacks.</p>
+<button id="start" disabled>Loading…</button>
+<p id="guide"></p>
+</article>
+</section>
+<section id="film" hidden>
+<canvas id="story" aria-hidden="true"></canvas>
+<small id="stamp"></small>
+<button id="skip">Skip ›</button>
+<div id="caption" aria-live="polite"></div>
+</section>
+<script type="module" src="drive.js"></script>
+</html>
