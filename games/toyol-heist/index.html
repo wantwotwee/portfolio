@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Toyol Heist · Wantwotwee</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<canvas id="room" aria-label="Toyol Heist 3D stealth game"></canvas>
+<div id="play" hidden>
+<header>
+ <div><small id="place"></small><strong id="cash"></strong></div>
+ <div id="clock"></div>
+ <button id="pause" aria-label="Pause">Ⅱ</button>
+</header>
+<div id="alert"><div></div></div>
+<div id="notice" role="status"></div>
+<canvas id="map" width="128" height="94" aria-label="Overview of remaining loot"></canvas>
+<footer><span id="tip"></span><button id="steal">Pickpocket</button></footer>
+<div id="pad" hidden><i></i></div>
+</div>
+<section id="overlay">
+<nav><a href="../">‹ &nbsp; Games room</a><button id="sound">Sound on</button></nav>
+<article>
+<div class="mast">
+<small id="tag">A Day in the Life of a Supernatural Spirit</small>
+<h1>Toyol <em>Heist</em></h1>
+<p id="desc">Slip past people and cats. Steal enough for your owner before time runs out.</p>
+</div>
+<div id="levels" role="group" aria-label="Choose your location"></div>
+<div class="actions">
+<p id="help"></p>
+<button id="go">Start heist</button>
+<button id="back" hidden>Choose location</button>
+</div>
+</article>
+</section>
+<section id="film" hidden aria-label="Toyol story">
+<canvas id="story" aria-hidden="true"></canvas>
+<small id="stamp"></small>
+<button id="skip">Skip ›</button>
+<p id="caption" role="status"></p>
+<div id="progress"></div>
+</section>
+<script type="module" src="play.js"></script>
+</html>
