@@ -1,3 +1,4 @@
+import {toyol} from './toyol.js'
 import * as T from './three.js'
 import {maps,ground} from './surfaces.js'
 import {clamp,ray} from './model.mjs'
@@ -18,7 +19,7 @@ const box=(p,...a)=>mesh(p,cube,...a),ball=(p,...a)=>mesh(p,sphere,...a),cyl=(p,
 function group(parent,x=0,y=0,z=0){
  const m=new T.Group();parent.add(m);m.position.set(x,y,z);return m
 }
-const black=0x201833,gold=0xffbc37,green=0x92dc3b,cream=0xffebbe,teal=0x138b86,wood=0x874538,ink=0x272842
+const black=0x201833,gold=0xffbc37,cream=0xffebbe,teal=0x138b86,wood=0x874538,ink=0x272842
 const plane=new T.PlaneGeometry()
 const glows=new Map()
 function glow(parent,x,y,z,r,color){
@@ -152,12 +153,12 @@ function shadow(p,size){
 }
 const taper=new T.CylinderGeometry(.37,.5,1,8)
 function actor(scene,n,i){
- const toy=i<0,cat=n.cat,skin=toy?0x9beb3b:cat?0xff932d:[0xc77d52,0xffbf8c,0xb8684b][i%3]
+ const cat=n.cat,skin=cat?0xff932d:[0xc77d52,0xffbf8c,0xb8684b][i%3]
  const root=group(scene),body=group(root),legs=[],arms=[]
  shadow(root,cat?.83:1.09)
- const clothes=toy?0xe12832:[0x4576b8,0xa33560,teal,0x8832aa,0xd55c32][i%5]
- const head=group(body,0,cat?.66:toy?1.23:1.77,cat?.37:.045)
- head.rotation.x=toy?-.53:cat?-.47:-.32
+ const clothes=[0x4576b8,0xa33560,teal,0x8832aa,0xd55c32][i%5]
+ const head=group(body,0,cat?.66:1.77,cat?.37:.045)
+ head.rotation.x=cat?-.47:-.32
  let tail
  if(cat){
   ball(body,0,.42,0,.64,.63,1.07,skin)
@@ -170,54 +171,48 @@ function actor(scene,n,i){
   }
   cyl(body,0,.55,.32,.57,.09,.52,0xb81f3e)
  }else{
-  const waist=toy?.48:.72
-  mesh(body,taper,0,waist+.19,0,.77,toy?.61:.82,.64,clothes)
-  cyl(body,0,waist,0,.77,.12,.64,toy?gold:ink)
+  const waist=.72
+  mesh(body,taper,0,waist+.19,0,.77,.82,.64,clothes)
+  cyl(body,0,waist,0,.77,.12,.64,ink)
   box(body,0,waist,.325,.16,.12,.044,gold)
-  cyl(body,0,toy?.9:1.29,0,.43,.14,.43,cream)
-  if(toy){
-   ball(body,0,.67,-.33,.6,.6,.5,0xa05831)
-   cyl(body,0,.91,-.34,.37,.094,.33,gold)
-   box(body,-.3,.38,.24,.13,.4,.09,gold).rotation.z=-.43
+  cyl(body,0,1.29,0,.43,.14,.43,cream)
+  box(body,0,1.07,.288,.09,.46,.068,ink)
+  box(body,.19,1.12,.262,.13,.09,.065,cream)
+  if(i%2){
+   ball(head,0,.17,-.1,.96,.86,.82,black)
+   ball(head,0,.48,-.32,.5,.45,.5,black)
+   cyl(head,0,.38,-.32,.46,.075,.47,gold)
   }else{
-   box(body,0,1.07,.288,.09,.46,.068,ink)
-   box(body,.19,1.12,.262,.13,.09,.065,cream)
-   if(i%2){
-    ball(head,0,.17,-.1,.96,.86,.82,black)
-    ball(head,0,.48,-.32,.5,.45,.5,black)
-    cyl(head,0,.38,-.32,.46,.075,.47,gold)
-   }else{
-    cyl(head,0,.31,-.015,.96,.32,.92,ink)
-    cyl(head,0,.225,-.015,.975,.065,.935,0xcb933f)
-    box(head,0,.175,.43,.76,.076,.31,black)
-    box(head,0,.33,.454,.135,.135,.04,gold).rotation.z=.78
-   }
+   cyl(head,0,.31,-.015,.96,.32,.92,ink)
+   cyl(head,0,.225,-.015,.975,.065,.935,0xcb933f)
+   box(head,0,.175,.43,.76,.076,.31,black)
+   box(head,0,.33,.454,.135,.135,.04,gold).rotation.z=.78
   }
   for(const k of [-1,1]){
-   const arm=group(body,k*.355,toy?.84:1.26,0)
-   arm.rotation.z=k*(toy?.47:.19)
+   const arm=group(body,k*.355,1.26,0)
+   arm.rotation.z=k*.19
    cyl(arm,0,-.146,0,.23,.36,.23,clothes)
-   cyl(arm,0,-.284,0,.235,.058,.235,toy?gold:cream)
-   ball(arm,0,toy?-.36:-.46,.057,.215,toy?.235:.36,.24,skin)
+   cyl(arm,0,-.284,0,.235,.058,.235,cream)
+   ball(arm,0,-.46,.057,.215,.36,.24,skin)
    arms.push(arm)
   }
  }
  for(const k of [-1,1]){
   for(const z of cat?[-.28,.28]:[0]){
-   const leg=group(body,k*.167,cat?.36:toy?.39:.65,z)
-   const length=cat?.26:toy?.29:.55
+   const leg=group(body,k*.167,cat?.36:.65,z)
+   const length=cat?.26:.55
    cyl(leg,0,-length/2,0,.238,length,.25,cat?skin:ink)
-   ball(leg,0,-length,.074,.276,.184,.39,toy?green:cat?cream:black)
+   ball(leg,0,-length,.074,.276,.184,.39,cat?cream:black)
    legs.push(leg)
   }
  }
- const r=toy?1.12:cat?.76:.86
+ const r=cat?.76:.86
  ball(head,0,0,0,r,r*.93,r*.94,skin)
  for(const k of [-1,1]){
-  if(cat||toy){
-   const ear=mesh(head,tip,k*r*.47,cat?.296:.075,0,.37,cat?.435:.55,.275,skin)
-   ear.rotation.z=-k*(toy?1.04:.2)
-   const inner=mesh(head,tip,k*r*.47,cat?.291:.071,.075,.207,cat?.318:.393,.143,toy?0x63842b:0xffbd95)
+  if(cat){
+   const ear=mesh(head,tip,k*r*.47, .296,0,.37,.435,.275,skin)
+   ear.rotation.z=-k*.2
+   const inner=mesh(head,tip,k*r*.47,.291,.075,.207,.318,.143,0xffbd95)
    inner.rotation.z=ear.rotation.z
   }else ball(head,k*.417,-.048,0,.173,.24,.185,skin)
   const eye=group(head,k*r*.195,.035,r*.411)
@@ -229,12 +224,7 @@ function actor(scene,n,i){
   if(cat)ball(head,k*.08,-.095,.31,.16,.124,.121,cream)
  }
  ball(head,0,-.087,r*.464,.124,.091,.1,cat?black:skin)
- if(toy){
-  ball(head,.02,.513,0,.162,.27,.147,black).rotation.z=-.62
-  ball(head,.093,.602,0,.185,.093,.11,black)
-  ball(head,0,-.201,.465,.304,.132,.052,black)
-  for(const k of [-1,1])mesh(head,tip,k*.085,-.203,.504,.062,.093,.06,cream).rotation.z=Math.PI
- }else if(!cat)box(head,0,-.169,.37,.168,.035,.045,0x642d2a)
+ if(!cat)box(head,0,-.169,.37,.168,.035,.045,0x642d2a)
  return {root,body,legs,arms,tail}
 }
 function fan(scene,n){
@@ -292,7 +282,7 @@ export function view(canvas){
  light.shadow.mapSize.set(1024,1024)
  light.shadow.normalBias=.031;light.shadow.bias=-.00035
  light.shadow.radius=1.4
- let g,actors,items,ring,dispose=[],wide,high
+ let g,hero,actors,items,ring,dispose=[],wide,high
  function resize(){
   const w=innerWidth,h=innerHeight
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))
@@ -313,9 +303,11 @@ export function view(canvas){
   light.shadow.camera.updateProjectionMatrix()
   dispose=[floor(g,scene)]
   for(const b of g.blocks)prop(scene,b,g.level)
-  actors=[g.player,...g.guards].map((n,i)=>{
-   const a=actor(scene,n,i-1)
-   if(i){a.fan=fan(scene,n);dispose.push(a.fan.dispose)}
+  hero=toyol(scene)
+  if(!hero.root.userData.shadow){shadow(hero.root,1.08);hero.root.userData.shadow=true}
+  actors=g.guards.map((n,i)=>{
+   const a=actor(scene,n,i)
+   a.fan=fan(scene,n);dispose.push(a.fan.dispose)
    return {...a,n}
   })
   items=g.loot.map(o=>loot(scene,o))
@@ -326,16 +318,15 @@ export function view(canvas){
  }
  function draw(){
   const p=g.player
+  hero.pose(g)
   for(const {n,root,body,legs,arms,tail,fan} of actors){
    root.position.set(n.x,0,n.z);root.rotation.y=n.a
    const walk=n.walk?Math.sin(g.time*13):0
    legs.forEach((leg,j)=>leg.rotation.x=walk*.59*(j===0||j===3?1:-1))
-   arms.forEach((arm,j)=>arm.rotation.x=walk*.54*(j?1:-1)-(n===p?.32:0))
+   arms.forEach((arm,j)=>arm.rotation.x=walk*.54*(j?1:-1))
    if(tail)tail.rotation.z=.4*Math.sin(g.time*4)
    body.rotation.z=.044*walk
    body.position.y=Math.abs(walk)*.065+.02*Math.sin(g.time*4)
-   if(n===p&&g.mark&&g.steal){root.rotation.y=Math.atan2(g.mark.x-p.x,g.mark.z-p.z);body.rotation.x=.28}
-   else body.rotation.x=0
    fan?.update(g)
   }
   ring.position.set(p.x,.045,p.z);ring.material.color.set(g.seen?0xff344f:0x9fff61)

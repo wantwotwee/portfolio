@@ -1,6 +1,6 @@
 import {create,levels,tick,score} from './model.mjs'
 import {intro,skipIntro} from './story.js'
-import {view} from './scene.js'
+import {view} from './scene.js?v=2'
 const $=s=>document.querySelector(s),keys=new Set(),touch=matchMedia('(pointer:coarse)').matches
 let g,scene,index=0,state='menu',stick,holding=false,last=0,toast='',until=0,audio,sound=true
 const record=i=>'toyol.best.'+i
