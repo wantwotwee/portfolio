@@ -50,7 +50,7 @@ function sprite(id,n){
 function menu(){
  phase='menu';document.body.className='menu';$('time').hidden=true
  beginWalk(24,0);approach(plan.limit*.7)
- say('A kampung gathering','Visitors arrive alone or in pairs. Let villagers pass. Slam the door in the last heartbeat before a ghost arrives. It reopens on its own.','Hantu Tetek Disguise')
+ say('A kampung gathering','Watch the closest visitor. If it’s a ghost, shut the door at any distance to banish her with lightning. Turning away a villager costs 50 points and breaks your streak.','Hantu Tetek Disguise')
  actions(['Begin the night',start,'yes'])
 }
 function start(){

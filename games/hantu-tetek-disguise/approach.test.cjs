@@ -37,3 +37,21 @@ for(let i=0;i<1000;i++){
  })
 }
 console.log('Passed 1,000 continuous schedules with room to re-close')
+// Exercise the actual close action with a distant target and a second visitor.
+vm.runInNewContext(`
+const mockFrame={animate:()=>({finished:Promise.resolve()}),remove(){}}
+document={body:{classList:{add(){}}},getElementById:()=>({})}
+stats=slam=note=lightning=()=>{}
+button={}
+function attempt(id,time){
+ street=[{id,frame:mockFrame,at:6,walk:{}},{id:0,start:2,at:8,walk:{}}]
+ phase='guess';nowAt=time;readyAt=score=round=errors=0;lives=3;streak=2
+ shut();shut()
+ return [round,score,streak,lives,errors]
+}
+`,scope)
+for(const time of [0,2.5,5.99]){
+ assert.deepEqual([...scope.attempt(4,time)],[1,150,3,3,0])
+ assert.deepEqual([...scope.attempt(0,time)],[1,-50,0,3,1])
+}
+console.log('Passed early, middle and last-second closes with duplicate input')

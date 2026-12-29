@@ -61,13 +61,13 @@ function rustle(duration,volume,delay=0,hz=1700){
  a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(volume,t+duration*.2);a.gain.exponentialRampToValueAtTime(.0001,t+duration)
  effect(src,filter,t,t+duration)
 }
-function slam(){
- rustle(.23,.23,0,650)
- note(195,76,.24,.12)
- note(112,31,.58,.46,.21)
- note(310,126,.18,.16,.22)
- rustle(.25,.42,.205,2300)
- note(659,585,.27,.15,.28)
+function slam(delay=0){
+ rustle(.23,.23,delay,650)
+ note(195,76,.24,.12,delay)
+ note(112,31,.58,.46,delay+.21)
+ note(310,126,.18,.16,delay+.22)
+ rustle(.25,.42,delay+.205,2300)
+ note(659,585,.27,.15,delay+.28)
 }
 function reveal(ghost,admit){
  if(ghost){

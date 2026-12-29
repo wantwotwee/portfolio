@@ -1,7 +1,7 @@
 const verses=[
  [0,'The gathering','Some villagers come alone. Others follow close behind. Leave the door open to welcome them.'],
- [4.8,'In the mist','The Hantu Tetek walks among them. Shut the door when she is less than a second away.'],
- [10.2,'Three flames','The door reopens by itself. Shut it too soon and she may slip inside. Each ghost costs a lamp.']
+ [4.8,'In the mist','If the nearest visitor is the Hantu Tetek, shut the door. Lightning will banish her at any distance.'],
+ [10.2,'Three flames','Turn away a villager and lose 50 points and your streak. Let a ghost inside and lose a lamp.']
 ]
 const duration=15.8
 let elapsed,frameTime,chapter

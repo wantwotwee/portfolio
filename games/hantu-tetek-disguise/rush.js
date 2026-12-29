@@ -54,12 +54,29 @@ function visit(){
 }
 function shut(){
  if(phase!=='guess'||nowAt<readyAt)return
+ const target=street[round]
+ if(!target.frame)return
+ const ghost=isSpirit(target.id)
+ if(ghost){
+  document.body.classList.add('banishing')
+  lightning(target.frame)
+ }
  document.body.classList.add('shut')
  closedUntil=nowAt+hold
  readyAt=closedUntil+recovery
  button.disabled=true
- button.textContent='Door shut'
- slam()
+ button.textContent=ghost?'Ghost banished':'Villager turned away  ·  −50'
+ slam(ghost && !reduced.matches ? .38 : 0)
+ cross(target,true)
+ // Bring an empty stretch of road forward without moving anyone already visible.
+ const next=street[round]
+ if(next&&next.start>nowAt){
+  const idle=Math.max(0,next.start-closedUntil)
+  for(let i=round;i<street.length;i++){
+   street[i].start-=idle
+   street[i].at-=idle
+  }
+ }
 }
 function scratch(lane){
  $('claws').style.left=50+lane*8+'%'
@@ -71,20 +88,17 @@ function scratch(lane){
   note(1130,280,.24,.034,t)
  }
 }
-function cross(v){
- const blocked=nowAt<closedUntil,ghost=isSpirit(v.id)
+function cross(v,blocked=false){
+ const ghost=isSpirit(v.id)
  const correct=ghost===blocked
  streak=correct?streak+1:0
  score+=correct?(ghost?150:100)*(streak>=5?2:1):ghost?0:-50
  if(!correct){errors++;if(ghost)lives--}
  if(blocked){
-  if(ghost){
-   closedUntil=Math.max(closedUntil,nowAt+.88)
-   readyAt=closedUntil+recovery
-   scratch(v.lane)
-  }else note(294,147,.48,.095)
-  // Keep the figure visible until both leaves cover it.
-  v.frame.animate([{opacity:1},{opacity:0}],{delay:230,duration:130,fill:'forwards'}).finished.then(()=>v.frame.remove())
+  if(!ghost){
+   note(294,147,.48,.095)
+   v.frame.animate([{opacity:1},{opacity:0}],{delay:230,duration:130,fill:'forwards'}).finished.then(()=>v.frame.remove())
+  }
  }else{
   const exit=v.lane|| (Math.random()<.5?-1:1)
   v.frame.animate([{opacity:1},{opacity:0,transform:reduced.matches?'none':'translate('+exit*48+'%,23%) scale(1.42)'}],
@@ -106,14 +120,13 @@ function cross(v){
 function advance(dt){
  nowAt+=dt
  if(nowAt>=closedUntil&&document.body.classList.contains('shut')){
-  document.body.classList.remove('shut','strike')
+  document.body.classList.remove('shut','banishing')
   button.textContent='Opening…'
  }
  if(phase==='ending'){
   if(nowAt>=endAt){$('path').replaceChildren();epilogue()}
   return
  }
- if(nowAt>=readyAt&&button.disabled){button.disabled=false;button.textContent=buttonText}
  const next=street[round]
  for(let i=round;i<street.length&&street[i].start<=nowAt;i++){
   const v=street[i]
@@ -122,10 +135,48 @@ function advance(dt){
  }
  if(nowAt>=next.at)cross(next)
  if(phase!=='guess')return
- const left=street[round].at-nowAt
- const urgent=left<=hold
+ const front=street[round]
+ if(nowAt>=readyAt){
+  button.disabled=!front.frame
+  if(button.textContent!==buttonText)button.textContent=buttonText
+ }
+ const left=front.at-nowAt
+ const urgent=left<=1
  $('seconds').textContent='Next arrival  ·  '+(Math.ceil(left*10)/10).toFixed(1)+' s'
  $('seconds').classList.toggle('urgent',urgent)
  $('time').classList.toggle('urgent',urgent)
  $('time').firstChild.style.transform='scaleX('+Math.min(1,left/street[round].walk.limit)+')'
+}
+
+// Place the strike in scene coordinates so it follows either lane at any depth.
+function lightning(frame){
+ const scene=$('scene').getBoundingClientRect(),box=frame.getBoundingClientRect()
+ const x=(box.left+box.width/2-scene.left)/scene.width*1600
+ const y=(box.top+box.height*.36-scene.top)/scene.height*900
+ const fx=document.createElement('div')
+ fx.className='lightning'
+ fx.style.setProperty('--x',x/16+'%')
+ fx.style.setProperty('--y',y/9+'%')
+ if(!reduced.matches){
+  const points=Array.from({length:14},(_,i)=>[x+(Math.random()-.5)*65+(13-i)*7,48+(y-48)*i/13])
+  points[13]=[x,y]
+  let d='M'+points.join(' L')
+  for(const i of [3,6,9]){
+   const [a,b]=points[i],side=i===6?1:-1
+   d+=' M'+a+' '+b+' l'+side*46+' 22 '+(-side*12)+' 12 '+side*42+' 38'
+  }
+  fx.innerHTML='<svg viewBox="0 0 1600 900"><path d="'+d+'"/></svg>'
+  for(let i=0;i<24;i++){
+   const ember=document.createElement('i')
+   fx.append(ember)
+   const angle=i*Math.PI/12,radius=(.12+Math.random()*.47)*box.height
+   ember.animate([{opacity:1},{opacity:0,transform:'translate('+Math.cos(angle)*radius+'px,'+(Math.sin(angle)-.4)*radius+'px) scale(.2)'}],{duration:320+Math.random()*200,fill:'forwards'})
+  }
+ }
+ $('path').append(fx)
+ fx.animate([{opacity:1},{opacity:0}],{duration:540,easing:'ease-in',fill:'forwards'}).finished.then(()=>fx.remove())
+ frame.animate([{filter:'brightness(1)'},{filter:'brightness(5) sepia(1)',opacity:1,offset:.24},{opacity:0,filter:'brightness(2) blur(9px)'}],{duration:340,fill:'forwards'}).finished.then(()=>frame.remove())
+ rustle(.19,.48,0,5100)
+ note(124,32,.87,.34,.08)
+ rustle(.88,.38,.08,360)
 }
