@@ -1,5 +1,5 @@
 import {opening} from './story.js'
-import {world} from './world.js?v=2'
+import {world} from './world.js?v=3'
 import {create,dt,tick,clamp,angle,reload,turn,fire,bell,zones,district,capacity} from './combat.mjs'
 const $=s=>document.querySelector(s),view=$('#view'),menu=$('section'),hud=$('#hud')
 const keys=new Set()
@@ -218,8 +218,38 @@ function frame(now){
   if(now-death>420)stop(false)
  }
 }
+// The HTML starts the first downloads. decode() also catches failures that
+// occurred before this module loaded, including invalid image responses.
+async function loadHand(img){
+ const url=new URL(img.src)
+ for(const delay of [300,750,1500]){
+  try{await img.decode();return}
+  catch{
+   await new Promise(resolve=>setTimeout(resolve,delay))
+   url.searchParams.set('retry',Date.now())
+   img.src=url.href
+  }
+ }
+ await img.decode()
+}
+async function prepareHands(){
+ const go=$('#go'),how=$('#how'),startGame=go.onclick
+ const hands=[...document.querySelectorAll('#hands img')]
+ while(true){
+  const results=await Promise.allSettled(hands.map(loadHand))
+  if(results.every(result=>result.status==='fulfilled'))break
+  how.textContent='The hand images couldn’t load. Check your connection and try again.'
+  go.textContent='Retry loading hands';go.disabled=false
+  await new Promise(resolve=>{go.onclick=resolve})
+  go.disabled=true;go.textContent='Loading…'
+ }
+ go.onclick=startGame
+ controls()
+}
 try{
- world3d=await world(view)
+ await prepareHands()
+ // Reuse the decoded hand for the thrown talisman instead of fetching it twice.
+ world3d=await world(view,$('#right'))
  $('#go').disabled=false;$('#go').textContent='Enter the street'
  requestAnimationFrame(frame)
 }catch(error){

@@ -15,13 +15,13 @@ function radial(color,falloff){
   c.fillStyle=grad;c.fillRect(0,0,128,128)
  })
 }
-export async function world(canvas){
+export async function world(canvas,rightHand){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(62,1,.045,160)
  scene.fog=new T.FogExp2(0x607e9e,.044)
  scene.background=scene.fog.color
  const loader=new T.TextureLoader()
- await Promise.all(['walker','hungry','elder','sky','doors','windows','stone','roof','right','moon'].map(async name=>{
+ await Promise.all(['walker','hungry','elder','sky','doors','windows','stone','roof','moon'].map(async name=>{
   const map=await loader.loadAsync(name+'.webp');map.colorSpace=T.SRGBColorSpace
   map.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy())
   textures[name]=map
@@ -34,7 +34,7 @@ export async function world(canvas){
  tex.mist=radial('#a7c8e8b0','#adccee35')
  tex.seal=canvasMap(100,305,(a,w,h)=>{
   a.fillStyle='#f9b43c';a.fillRect(0,0,w,h)
-  a.drawImage(tex.right.image,86,47,93,158,3,3,94,212)
+  a.drawImage(rightHand,86,47,93,158,3,3,94,212)
   a.fillStyle='#95230d';a.font='bold 64px serif';a.fillText('敕',18,276)
   a.strokeStyle='#b63b14';a.lineWidth=4;a.strokeRect(5,5,90,295)
  })
