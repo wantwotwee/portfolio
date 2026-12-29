@@ -7,4 +7,7 @@ export const games = [{
 },{
   title:'Jiangshi Escape', url:'./jiangshi-escape/',
   image:'./jiangshi-escape/card.webp', note:'Throw talismans and reach the temple · Keyboard or touch'
+},{
+  title:'Hantu Tetek Disguise', url:'./hantu-tetek-disguise/',
+  image:'./hantu-tetek-disguise/card.webp', note:'Welcome the villagers and shut out the ghost · Keyboard or touch'
 }]

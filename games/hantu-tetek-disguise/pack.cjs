@@ -1,0 +1,5 @@
+const fs=require('fs'),read=f=>fs.readFileSync(f,'utf8')
+const data=(name,mime)=>'data:'+mime+';base64,'+fs.readFileSync(name).toString('base64')
+const css=read('style.css').replace(/url\((\w+.webp)\)/g,(_,f)=>'url('+data(f,'image/webp')+')')
+const html=read('index.html').replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+css+'</style>').replace(/<script src="(\w+.js)"><\/script>/g,(_,file)=>'<script>'+read(file).replace(/'(\w+.mp3)'/g,(_,f)=>"'"+data(f,'audio/mpeg')+"'")+'</script>')
+fs.writeFileSync('../../../Hantu Tetek Disguise.html',html)
