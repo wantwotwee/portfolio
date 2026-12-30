@@ -10,4 +10,7 @@ export const games = [{
 },{
   title:'Hantu Tetek Disguise', url:'./hantu-tetek-disguise/',
   image:'./hantu-tetek-disguise/card.webp', note:'Welcome the villagers and shut out the ghost · Keyboard or touch'
+},{
+  title:'Hantu Air', url:'./hantu-air/',
+  image:'./hantu-air/card.webp', note:'Row to the footbridge and fend off the river spirit · Keyboard or touch'
 }]

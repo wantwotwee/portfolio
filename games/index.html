@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Games room — Wantwotwee</title>
-<meta name="description" content="Browser games by Wantwotwee. Play Pontianak Hunt, Toyol Heist, Jiangshi Escape and Hantu Tetek Disguise, four browser games inspired by Asian folklore.">
+<meta name="description" content="Play Hantu Air, Pontianak Hunt, Toyol Heist, Jiangshi Escape and Hantu Tetek Disguise, five browser games by Wantwotwee inspired by Asian folklore.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../lift/style.css?v=2">
 <style>
@@ -13,7 +13,7 @@ header,main{width:min(1160px,92%);margin:auto;padding:30px 0}
 header{border-bottom:1px solid #ffffff26}
 #hero{padding:3vh 0 0}
 h1#title{margin:12px 0 30px;line-height:.95;font-size:clamp(56px,8vw,104px);letter-spacing:-.065em}
-#collection{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+#collection{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(240px,30%)),1fr));gap:18px}
 #collection a{padding:22px;border:1px solid #aca4d244}
 #collection a:hover{border-color:var(--hot)}
 #empty{color:#fff1da;border-left:3px solid var(--hot);padding-left:16px;line-height:1.6;max-width:28ch}
@@ -34,7 +34,7 @@ h1#title{margin:12px 0 30px;line-height:.95;font-size:clamp(56px,8vw,104px);lett
 <h2>A Day in the Life of a Supernatural Spirit</h2><section id="collection" aria-label="Browser games"></section>
 </main>
 <script type="module">
-import {games} from './library.js?v=7'
+import {games} from './library.js?v=8'
 
 for(const game of games){
  const card=document.createElement('a')
