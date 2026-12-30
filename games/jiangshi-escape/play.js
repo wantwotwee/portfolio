@@ -127,9 +127,10 @@ function deflect(e){
  const d=Math.hypot(x,y),radius=aiming.radius
  const travel=Math.min(1,radius/Math.max(1,d))
  knob.style.transform='translate('+x*travel+'px,'+y*travel+'px)'
- const speed=clamp((d/radius-.14)/.86,0,1)**1.6/Math.max(1,d)
- aiming.yaw=x*speed*3.1
- aiming.pitch=-y*speed*1.45
+ // A quadratic response keeps small corrections gentle near the centre.
+ const speed=clamp((d/radius-.14)/.86,0,1)**2/Math.max(1,d)
+ aiming.yaw=x*speed*1.9
+ aiming.pitch=-y*speed*.85
 }
 pad.onpointerdown=e=>{
  if(mode!=='play'||aiming)return
