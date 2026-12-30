@@ -8,7 +8,7 @@ let last=0,acc=0,move,look,trigger,gesture=0,until=0,notice='',hit=0,death=0
 try{best=Number(localStorage.getItem('jiangshi.distance'))||0}catch{}
 function controls(){
  hud.classList.toggle('touch',touch)
- $('#how').textContent=(touch?'Left thumb to move · Push fully to sprint\nSwipe right side to look · Tap Throw to cast':'W forward · S backward · A left · D right\nArrow keys to look around · Mouse to aim\nClick or Space to throw · Shift to sprint\nQ to turn · R to reload · E to ring the bell')+'\nAim at the forehead. Body hits only stagger.'
+ $('#how').textContent=(touch?'Left thumb to move · Push fully to sprint\nRight stick to look · Tap Throw to cast':'W forward · S backward · A left · D right\nArrow keys to look around · Mouse to aim\nClick or Space to throw · Shift to sprint\nQ to turn · R to reload · E to ring the bell')+'\nAim at the forehead. Body hits only stagger.'
  $('#best').textContent=best?'Best distance · '+best+' m':''
 }
 controls()
@@ -44,7 +44,14 @@ function sounds(){
  }
  g.events.length=0
 }
+const pad=$('#aimStick'),knob=pad.querySelector('i')
+let aiming=null
+function centerAim(){
+ aiming=null
+ knob.style.transform=''
+}
 function resetInput(){
+ centerAim()
  keys.clear();move=look=trigger=null;$('#stick').style.top=$('#stick').style.left=$('#stick i').style.transform=''
 }
 let intro
@@ -65,7 +72,7 @@ function start(resume=false){
  }
  if(!resume){
   g=create();world3d.props(g);gesture=-1;hit=until=death=0
-  message(touch?'Push the stick to walk':'WASD to walk · Arrow keys to look around',1.55)
+  message(touch?'Left to move · Right to look':'WASD to walk · Arrow keys to look around',1.55)
  }
  document.activeElement?.blur();menu.hidden=true;hud.hidden=false
  mode='play';resetInput();acc=0;render();last=performance.now()
@@ -113,6 +120,26 @@ window.onkeydown=e=>{
 }
 window.onkeyup=e=>keys.delete(e.code)
 function aim(dx,dy){g.yaw=angle(g.yaw+dx);g.pitch=clamp(g.pitch-dy,-.98,.98)}
+// Apply the held deflection in the fixed-step loop, even when the thumb is still.
+function deflect(e){
+ if(aiming?.id!==e.pointerId)return
+ const x=e.clientX-aiming.x,y=e.clientY-aiming.y
+ const d=Math.hypot(x,y),radius=aiming.radius
+ const travel=Math.min(1,radius/Math.max(1,d))
+ knob.style.transform='translate('+x*travel+'px,'+y*travel+'px)'
+ const speed=clamp((d/radius-.14)/.86,0,1)**1.6/Math.max(1,d)
+ aiming.yaw=x*speed*3.1
+ aiming.pitch=-y*speed*1.45
+}
+pad.onpointerdown=e=>{
+ if(mode!=='play'||aiming)return
+ pad.setPointerCapture(e.pointerId)
+ const r=pad.getBoundingClientRect()
+ aiming={id:e.pointerId,x:r.left+r.width/2,y:r.top+r.height/2,radius:r.width*.3}
+ deflect(e)
+}
+pad.onpointermove=deflect
+pad.onlostpointercapture=e=>{if(aiming?.id===e.pointerId)centerAim()}
 view.onpointerdown=e=>{
  if(mode!=='play')return
  if(!document.pointerLockElement)view.setPointerCapture(e.pointerId)
@@ -147,6 +174,7 @@ document.onmousemove=e=>{
  if(mode==='play'&&document.pointerLockElement===view)aim(e.movementX*.0021,e.movementY*.0021)
 }
 function release(e){
+ if(e.pointerId===aiming?.id)centerAim()
  if(e.pointerId===move?.id){move=null;$('#stick').style.left=$('#stick').style.top=$('#stick i').style.transform=''}
  if(e.pointerId===look?.id){
   if(look.tap&&e.type==='pointerup'){
@@ -160,11 +188,11 @@ function release(e){
 window.onpointerup=window.onpointercancel=release
 $('#cast').onpointerdown=e=>{
  e.target.setPointerCapture(e.pointerId);trigger=e.pointerId
- if(!look)look={id:e.pointerId,x:e.clientX,y:e.clientY}
+ if(!look&&!aiming)look={id:e.pointerId,x:e.clientX,y:e.clientY}
  fire(g,true)
 }
 $('#cast').onpointermove=view.onpointermove
-$('#flip').onclick=()=>turn(g);$('#ring').onclick=()=>bell(g);$('#refill').onclick=()=>reload(g)
+$('#ring').onclick=()=>bell(g);$('#refill').onclick=()=>reload(g)
 window.onresize=()=>{resetInput();world3d?.resize()}
 function render(){
  world3d.draw(g)
@@ -194,7 +222,7 @@ function render(){
  for(const e of g.enemies){
   const dx=e.x-g.x,dz=e.z-g.z,d=Math.hypot(dx,dz),a=angle(Math.atan2(dx,dz)-g.yaw)
   if(!e.dead&&d<nearest&&Math.abs(a)>(touch?.5:.88)){
-   nearest=d;warn=Math.abs(a)>2.15?(touch?'Behind you · 180°':'Behind you · Q'):a<0?'‹ Left':'Right ›'
+   nearest=d;warn=Math.abs(a)>2.15?(touch?'Behind you':'Behind you · Q'):a<0?'‹ Left':'Right ›'
   }
  }
  $('#warning').textContent=warn
@@ -209,7 +237,7 @@ function frame(now){
  if(mode!=='play')return
  acc+=clamp((now-last)/1000,0,.12);last=now
  const input={right:move?.dx??key('KeyD')-key('KeyA'),forward:move?.dz??key('KeyW')-key('KeyS'),
- yaw:(key('ArrowRight')-key('ArrowLeft'))*1.82,pitch:(key('ArrowUp')-key('ArrowDown'))*.58,
+ yaw:aiming?.yaw??(key('ArrowRight')-key('ArrowLeft'))*1.82,pitch:aiming?.pitch??(key('ArrowUp')-key('ArrowDown'))*.58,
  run:key('ShiftLeft')||key('ShiftRight')||move?.dz>.94,fire:trigger!==null||key('Space'),touch}
  while(acc>=dt){tick(g,input);acc-=dt}
  sounds();render()

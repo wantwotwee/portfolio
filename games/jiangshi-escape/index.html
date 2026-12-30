@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Jiangshi Escape · Wantwotwee</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 <canvas id="view" aria-label="Jiangshi Escape first person game"></canvas>
 <div id="film" hidden aria-label="Jiangshi Escape introduction">
  <small id="stamp"></small>
@@ -21,8 +21,9 @@
  <div id="wind"><i></i></div>
  <div id="keys"><span>W/S · Forward/back &nbsp; A/D · Left/right &nbsp; ↑ ↓ ← → · Look</span> Shift · Sprint &nbsp; Q · Turn &nbsp; R · Reload &nbsp; <span id="charge"></span></div>
  <div id="mobile">
- <div id="stick"><i></i></div>
- <button id="cast">Throw</button><button id="flip">180°</button>
+ <div id="stick" class="pad"><i></i></div>
+ <div id="aimStick" class="pad"><i></i></div>
+ <button id="cast">Throw</button>
  <button id="refill">Reload</button><button id="ring">Bell</button>
  </div>
 </div>
@@ -37,5 +38,5 @@
  <div id="best"></div>
  </article>
 </section>
-<script type="module" src="play.js?v=3"></script>
+<script type="module" src="play.js?v=4"></script>
 </html>
