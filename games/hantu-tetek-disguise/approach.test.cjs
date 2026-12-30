@@ -4,12 +4,12 @@ for(const file of ['game.js','approach.js'])vm.runInNewContext(fs.readFileSync(f
 const isGhost=vm.runInNewContext("isSpirit",scope)
 for(let i=0;i<1000;i++){
  const deck=scope.night()
- assert.equal(deck.length,30)
- assert.equal(new Set(deck).size,30)
- assert.equal(deck.filter(isGhost).length,10)
- for(const [stage,start,end,seconds] of [[0,0,8,6],[1,8,18,4.5],[2,18,30,3.5]]){
+ assert.equal(deck.length,54)
+ assert.equal(new Set(deck).size,54)
+ assert.equal(deck.filter(isGhost).length,14)
+ for(const [stage,start,end,seconds] of [[0,0,12,3],[1,12,30,2.25],[2,30,54,1.75]]){
   const ghosts=deck.slice(start,end).filter(isGhost).length
-  assert(ghosts>=2&&ghosts<=5)
+  assert.equal(ghosts,[2,5,7][stage])
   const plan=scope.journey(stage)
   assert.equal(plan.limit,seconds)
   const at=p=>scope.position(plan,p*seconds)
@@ -32,29 +32,34 @@ for(let i=0;i<1000;i++){
  assert.deepEqual(street.map(v=>v.id),deck)
  street.forEach((v,j)=>{
   assert(Math.abs(v.at-v.start-v.walk.limit)<.001)
-  if(j)assert(v.at-street[j-1].at>cycle+.3)
-  if(j>=2)assert(v.start>=street[j-2].at)
+  if(j)assert(v.at-street[j-1].at>cycle+.13)
+  if(j>=4)assert(v.start>=street[j-4].at)
+  if(j>49)assert(v.start<street[j-3].at)
  })
 }
 console.log('Passed 1,000 continuous schedules with room to re-close')
 // Exercise the actual close action with a distant target and a second visitor.
 vm.runInNewContext(`
-const mockFrame={animate:()=>({finished:Promise.resolve()}),remove(){}}
-document={body:{classList:{add(){}}},getElementById:()=>({})}
-stats=slam=note=lightning=()=>{}
+const mockFrame={classList:{remove(){}},animate:()=>({finished:Promise.resolve()}),remove(){}}
+document={body:{classList:{add(){},toggle(){}}},getElementById:()=>mockFrame}
+stats=slam=note=notifyResult=reveal=actions=()=>{}
 button={}
-function attempt(id,time){
- street=[{id,frame:mockFrame,at:6,walk:{}},{id:0,start:2,at:8,walk:{}}]
- phase='guess';nowAt=time;readyAt=score=round=errors=0;lives=3;streak=2
- shut();shut()
- return [round,score,streak,lives,errors]
+function attempt(id,time,close=true,lamps=3){
+ street=[{id,frame:mockFrame,at:3,walk:{}},{id:0,start:2,at:5,walk:{}}]
+ phase='guess';nowAt=time;readyAt=saved=round=0;lives=lamps
+ if(close){shut();shut()}else cross(street[0])
+ return [round,saved,lives,phase]
 }
 `,scope)
-for(const time of [0,2.5,5.99]){
- assert.deepEqual([...scope.attempt(4,time)],[1,150,3,3,0])
- assert.deepEqual([...scope.attempt(0,time)],[1,-50,0,3,1])
+for(const time of [0,1.25,2.99]){
+ assert.deepEqual([...scope.attempt(4,time)],[1,0,3,'guess'])
+ assert.deepEqual([...scope.attempt(0,time)],[1,0,2,'guess'])
 }
-console.log('Passed early, middle and last-second closes with duplicate input')
+assert.deepEqual([...scope.attempt(0,3,false)],[1,1,3,'guess'])
+assert.deepEqual([...scope.attempt(4,3,false)],[1,0,2,'guess'])
+assert.deepEqual([...scope.attempt(4,3,false,1)],[1,0,0,'ending'])
+assert.deepEqual([...scope.attempt(0,1,true,1)],[1,0,0,'ending'])
+console.log('Passed duplicate input, rescues and both third-lamp losses')
 // Motion preferences may soften the upper body but must never pin the gait.
 vm.runInNewContext(`
 function sampleSteps(quiet){

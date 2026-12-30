@@ -1,4 +1,4 @@
-const stageSeconds=[6,4.5,3.5]
+const stageSeconds=[3,2.25,1.75]
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let plan
 function smooth(x){
@@ -27,8 +27,9 @@ function beginWalk(id,stage){
 }
 function approach(t,walk=plan,frame=$('walker'),lane=0,front=true){
  const {p,depth,clear,mist,height,ground}=position(walk,t)
- const step=t*(2.12+walk.stage*.13)
- if(phase==='guess'&&Math.floor(step)!==walk.foot){
+ const pace=2*(2.12+walk.stage*.13)
+ const step=t*pace
+ if(front&&phase==='guess'&&Math.floor(step)!==walk.foot){
   walk.foot=Math.floor(step)
   rustle(.18,.025+.12*depth,0,980)
   note(103,47,.16,.025+.105*depth)
@@ -36,12 +37,12 @@ function approach(t,walk=plan,frame=$('walker'),lane=0,front=true){
  const x=50+1.5*(1-p)+walk.bend*Math.sin(p*Math.PI)*1.25
  const coat=smooth((p-.15)/.45)
 
- frame.style.left=x+lane*(2+7*p)+'%'
+ frame.style.left=x+lane*(3+6*p)+'%'
  frame.style.bottom=100-ground+'%'
  frame.style.height=height+'%'
  frame.style.opacity=.85+.15*coat
  const actor=frame.firstElementChild
- const travel=Math.min(3.2,950*(.4+1.2*p)/(walk.limit*(2.12+walk.stage*.13)*height))
+ const travel=Math.min(3.2,950*(.4+1.2*p)/(walk.limit*pace*height))
  drawStep(walk.rig,step,travel,reduced.matches)
  actor.style.filter='brightness('+(clear*.96)+') saturate('+clear+') blur('+(1-clear)*1.25+'px)'
  if(!front)return

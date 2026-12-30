@@ -16,7 +16,7 @@ function rig(id,actor=$('person')){
  const w=sheet.width/4,h=sheet.height/(id>=32?3:2)
  const tile=document.createElement('canvas')
  tile.width=tile.height=size
- tile.getContext('2d').drawImage(sheet,id%4*w+2,(id>=32?Math.floor((id-32)/4):Math.floor(id%8/4))*h+2,w-4,h-4,0,0,size,size)
+ tile.getContext('2d').drawImage(sheet,id%4*w+2,(id>=32?Math.floor(id%16/4):Math.floor(id%8/4))*h+2,w-4,h-4,0,0,size,size)
  actor.replaceChildren(canvas)
  actor.style.backgroundImage='none'
  // Find the gap between shoes and trace it up to the crotch. This
