@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Jiangshi Escape · Wantwotwee</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <canvas id="view" aria-label="Jiangshi Escape first person game"></canvas>
 <div id="film" hidden aria-label="Jiangshi Escape introduction">
  <small id="stamp"></small>
@@ -34,9 +34,14 @@
  <h1>Jiangshi<br><em>Escape</em></h1>
  <p id="goal">Reach the temple 500 metres away. One touch ends your escape.</p>
  <p id="how"></p>
+ <div id="sensitivity" hidden>
+  <label for="lookSpeed">Right stick sensitivity</label>
+  <output for="lookSpeed">100%</output>
+  <input id="lookSpeed" type="range" min="25" max="175" step="5" value="100">
+ </div>
  <button id="go" disabled>Loading…</button><button id="again" hidden>Restart</button>
  <div id="best"></div>
  </article>
 </section>
-<script type="module" src="play.js?v=5"></script>
+<script type="module" src="play.js?v=6"></script>
 </html>

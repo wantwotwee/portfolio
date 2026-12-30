@@ -29,6 +29,9 @@ button:disabled{opacity:.48;pointer-events:none}
 h1{font-size:clamp(40px,7vh,80px);margin:.16em 0;font-weight:normal;color:#ffdf9e;letter-spacing:-.04em}
 h1:empty,#time[hidden],.menu header{display:none}
 .menu article{max-width:840px}
+nav{display:none}
+.menu nav{display:block;position:fixed;top:max(3vh,env(safe-area-inset-top));left:max(4vw,env(safe-area-inset-left))}
+nav a{display:block;color:#fff7e8;font:600 14px system-ui;text-decoration:none;padding:12px 0;text-shadow:0 1px 4px black}
 .menu p{font-size:clamp(17px,2.4vh,24px)}
 #time{position:absolute;bottom:0;left:3%;width:94%;height:3px}
 #time i{display:block;background:#ffce78;height:100%;transform-origin:left}

@@ -6,8 +6,22 @@ const keys=new Set()
 let touch=matchMedia('(pointer:coarse)').matches,mode='menu',g,world3d,best=0,sound=true,ctx
 let last=0,acc=0,move,look,trigger,gesture=0,until=0,notice='',hit=0,death=0
 try{best=Number(localStorage.getItem('jiangshi.distance'))||0}catch{}
+const slider=$('#lookSpeed'),speedKey='jiangshi.lookSpeed'
+try{
+ const saved=Number(localStorage.getItem(speedKey))
+ if(saved>=25&&saved<=175)slider.value=saved
+}catch{}
+function updateSpeed(){
+ const label=slider.value+'%'
+ $('#sensitivity output').value=label
+ slider.setAttribute('aria-valuetext',label)
+}
+updateSpeed()
+slider.oninput=updateSpeed
+slider.onchange=()=>{try{localStorage.setItem(speedKey,slider.value)}catch{}}
 function controls(){
  hud.classList.toggle('touch',touch)
+ $('#sensitivity').hidden=!touch
  $('#how').textContent=(touch?'Left thumb to move · Push fully to sprint\nRight stick to look · Tap Throw to cast':'W forward · S backward · A left · D right\nArrow keys to look around · Mouse to aim\nClick or Space to throw · Shift to sprint\nQ to turn · R to reload · E to ring the bell')+'\nAim at the forehead. Body hits only stagger.'
  $('#best').textContent=best?'Best distance · '+best+' m':''
 }
@@ -128,7 +142,7 @@ function deflect(e){
  const travel=Math.min(1,radius/Math.max(1,d))
  knob.style.transform='translate('+x*travel+'px,'+y*travel+'px)'
  // A quadratic response keeps small corrections gentle near the centre.
- const speed=clamp((d/radius-.14)/.86,0,1)**2/Math.max(1,d)
+ const speed=clamp((d/radius-.14)/.86,0,1)**2/Math.max(1,d)*slider.valueAsNumber/100
  aiming.yaw=x*speed*1.9
  aiming.pitch=-y*speed*.85
 }

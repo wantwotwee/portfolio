@@ -10,6 +10,8 @@ article{width:min(440px,87%);margin:auto 6vw;padding:88px 0 40px}
 nav{position:absolute;top:4%;left:6vw;right:4vw;display:flex;justify-content:space-between;align-items:center}
 small,nav span,h2{text-transform:uppercase;font:600 11px/1.4 system-ui;letter-spacing:.18em;color:#f0c688}
 nav span{color:#bdd4e1}
+nav a{color:inherit;font:600 14px system-ui;text-decoration:none;padding:12px 0;text-shadow:0 1px 4px black}
+@media(max-width:560px){nav span{display:none}}
 h1{font:normal clamp(64px,min(9vw,14dvh),140px)/1 Georgia;letter-spacing:-.065em;margin:.13em 0 .04em}
 h2{letter-spacing:.32em;font-size:clamp(13px,1.35vw,20px);margin:0 0 3vh}
 #copy{font:normal clamp(20px,2.7vh,26px)/1.35 Georgia;text-wrap:pretty}
