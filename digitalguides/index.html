@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Practical digital guides by Wantwotwee — clear, useful PDF resources for travel, technology and handcraft.">
+  <meta name="description" content="Build a website, connect a domain or generate AI images offline. Each guide includes a PDF and a 10-minute one-on-one call with Wan Ariff.">
   <meta name="theme-color" content="#120d0c">
   <title>Digital Guides — Wantwotwee</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <script src="guides.js" defer></script>
-  <script src="script.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=package-1">
+  <script src="guides.js?v=package-1" defer></script>
+  <script src="script.js?v=package-1" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -28,30 +28,19 @@
   <main>
     <section class="guides-page">
       <header class="page-intro">
-        <p class="kicker">PDF resources · Independently created</p>
+        <p class="kicker"><span id="package-price"></span> per guide · By Wan Ariff</p>
         <h1>Digital Guides</h1>
-        <p>Practical, carefully prepared guides designed to save you research time and make unfamiliar journeys, technology and crafts easier to navigate.</p>
+        <p>Each guide includes a step-by-step PDF and a 10-minute one-on-one call with me. Bring your questions and I’ll show you how I did it.</p>
       </header>
 
       <div class="guide-toolbar" aria-label="Guide filters">
         <div id="category-filters" class="category-filters" role="group" aria-label="Filter by category"></div>
         <div class="tool-row">
           <label class="select-wrap">
-            <span class="sr-only">Filter by price</span>
-            <select id="price-filter">
-              <option value="all">All prices</option>
-              <option value="under10">Under S$10</option>
-              <option value="10to20">S$10–S$20</option>
-              <option value="over20">Above S$20</option>
-            </select>
-          </label>
-          <label class="select-wrap">
             <span class="sr-only">Sort guides</span>
             <select id="sort-guides">
               <option value="featured">Sort by</option>
               <option value="newest">Newest first</option>
-              <option value="price-low">Price: low to high</option>
-              <option value="price-high">Price: high to low</option>
               <option value="title">Title: A–Z</option>
             </select>
           </label>
@@ -75,9 +64,9 @@
         <p class="kicker">Simple and personal</p>
         <h2>How to get a guide</h2>
         <ol>
-          <li><span>01</span><div><strong>Choose your guide</strong><p>Open a card to see exactly what the PDF contains.</p></div></li>
+          <li><span>01</span><div><strong>Choose your guide</strong><p>See what the PDF covers and what we can work on together.</p></div></li>
           <li><span>02</span><div><strong>Send an enquiry</strong><p>Contact me through WhatsApp or Telegram and mention the guide title.</p></div></li>
-          <li><span>03</span><div><strong>Pay and receive</strong><p>After payment is confirmed, the PDF will be sent to you digitally.</p></div></li>
+          <li><span>03</span><div><strong>Get your PDF and book your call</strong><p>Once you’ve paid, I’ll send you the PDF and arrange a time for our 10-minute call.</p></div></li>
         </ol>
       </div>
     </section>
@@ -103,11 +92,10 @@
           <a id="whatsapp-link" class="enquire whatsapp" href="#" target="_blank" rel="noopener">Enquire on WhatsApp</a>
         </div>
         <div class="modal-copy">
-          <p id="modal-description"></p>
-          <h3>What you’ll find inside</h3>
+          <h3>In the PDF</h3>
           <ul id="modal-includes"></ul>
-          <h3>Why this guide is valuable</h3>
-          <p id="modal-value"></p>
+          <h3>On our one-on-one call</h3>
+          <p id="modal-call"></p>
         </div>
       </div>
     </article>
