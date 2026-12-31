@@ -1,8 +1,8 @@
-import {create,levels,tick,score} from './model.mjs'
-import {intro,skipIntro} from './story.js'
-import {view} from './scene.js?v=2'
+import {create,levels,tick,score} from './model.mjs?v=4'
+import {story,skipStory} from './story.js?v=3'
+import {view} from './scene.js?v=3'
 const $=s=>document.querySelector(s),keys=new Set(),touch=matchMedia('(pointer:coarse)').matches
-let g,scene,index=0,state='menu',stick,holding=false,last=0,toast='',until=0,audio,sound=true
+let total=0,g,scene,index=0,state='menu',stick,holding=false,last=0,toast='',until=0,audio,sound=true
 const record=i=>'toyol.best.'+i
 function best(i){try{return Number(localStorage.getItem(record(i)))||0}catch{return 0}}
 function tone(freq,end,len=.14){
@@ -15,31 +15,45 @@ function tone(freq,end,len=.14){
 function reset(){keys.clear();holding=false;stick=null;$('#pad').hidden=true}
 function panel(mode){
  reset();state=mode
- $('#play').hidden=true;$('#overlay').hidden=false;if(mode!=='menu'||$('#overlay').classList.contains('summary'))$('#overlay').scrollTop=0
  const menu=mode==='menu',paused=mode==='paused',won=g?.result==='Heist complete'
+ $('#play').hidden=true;$('#overlay').hidden=false;$('#overlay').scrollTop=0
  $('#levels').hidden=!menu;$('#back').hidden=menu
  $('#overlay').classList.toggle('summary',!menu)
- $('#tag').textContent=menu?'A Day in the Life of a Supernatural Spirit':g.name
+ $('#tag').textContent=menu?'A Day in the Life of a Supernatural Spirit':'Stage '+(index+1)+' / '+levels.length+' · '+g.name
  $('h1').innerHTML=menu?'Toyol <em>Heist</em>':paused?'On <em>pause</em>':won?'Heist <em>complete</em>':g.result
- $('#desc').textContent=menu?'Collect valuables for your owner. Stay out of sight and hide behind furniture until the alert fades.':
+ $('#desc').textContent=menu?'Steal for your owner across three locations. Reach each target before time runs out and stay out of sight.':
   '$'+g.money+' of $'+g.target+' stolen in '+g.time.toFixed(1)+'s · '+g.pockets+(g.pockets===1?' pocket picked':' pockets picked')
- $('#help').textContent=menu?(touch?'Drag to move.':'Move with WASD or the arrow keys.')+' Walk close to loot to grab it.\nHold '+(touch?'Pickpocket':'E')+' behind a person for $350. Watch for sudden turns!'+(best(index)?'\nBest score · '+best(index):''):
-  won&&!paused?score(g)+' points · Best '+best(index)+'\nEach second left earns 20 bonus points.':
-  'Pink cones belong to cats. Gold cones belong to people. Red means you’re in sight!'
- $('#go').textContent=menu?'Start heist':paused?'Resume':won&&index<2?'Next location':'Try again'
+ $('#help').textContent=menu?(touch?'Drag to move.':'Move with WASD or arrow keys.')+' Walk over loot to collect it.\nHold '+(touch?'Pickpocket':'E')+' behind someone to steal $350.':
+  paused?'Avoid gold sight cones from people and pink ones from cats.':
+  (won?'All three stages cleared':'Run ended at '+g.name)+' · '+total+' points\n'+(won?'Midnight Mall best · '+best(index):'A new run starts at Kampung House.')
+ $('#go').textContent=menu?'Start heist':paused?'Resume':'Play again'
 }
-levels.forEach((l,i)=>{
- const b=document.createElement('button')
- const image=new Image()
- image.src=['kampung.webp','office.webp','mall.webp'][i];image.alt=''
- b.append(image)
- b.insertAdjacentHTML('beforeend','<b>0'+(i+1)+'</b><span>'+l.name+'</span><small>$'+l.target+' &nbsp; · &nbsp; '+l.limit+'s</small>')
- b.onclick=()=>select(i);$('#levels').append(b)
+levels.forEach((level,i)=>{
+ const stop=document.createElement('li')
+ stop.innerHTML='<img alt="" src="'+['kampung.webp','office.webp','mall.webp'][i]+'"><span>'+level.name+'</span><small>$'+level.target+' · '+level.limit+'s</small>'
+ $('#levels').append(stop)
 })
-function select(i){
- index=i
- Array.from($('#levels').children).forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
- panel('menu')
+function enterStage(){
+ g=create(index);scene.build(g);toast='';until=0
+ $('#place').textContent='0'+(index+1)+' / '+g.name
+ state='story'
+ story(index,g,tone,begin)
+}
+function finishStage(){
+ const won=g.result==='Heist complete'
+ if(won){
+  const points=score(g)
+  total+=points
+  try{localStorage.setItem(record(index),Math.max(points,best(index)))}catch{}
+  tone(390,1300,.52)
+ }else tone(310,55,.55)
+ reset();state='story';$('#play').hidden=true
+ story(index,g,tone,()=>{
+  if(won&&index+1<levels.length){
+   index++
+   enterStage()
+  }else panel('result')
+ })
 }
 function start(){
  if(window.AudioContext){audio??=new AudioContext();audio.resume()}
@@ -47,33 +61,25 @@ function start(){
   try{scene=view($('#room'))}catch(e){$('#help').textContent='This game needs WebGL 2. Please enable hardware acceleration or try another browser.';console.error(e);return}
   scene.loop(frame)
  }
- const resume=state==='paused'
- if(!resume){
-  if(state==='result'&&g.result==='Heist complete'&&index<2)index++
-  g=create(index);scene.build(g);toast='';until=0
-  $('#place').textContent='0'+(index+1)+' / '+g.name
- }
  document.activeElement?.blur();reset()
  $('#overlay').hidden=true
- if(!resume){
-  state='intro'
-  intro(index,g,tone,begin)
- }else begin()
+ if(state==='paused')begin()
+ else{index=0;total=0;enterStage()}
 }
 function begin(){
  reset()
  $('#play').hidden=false;state='playing'
- scene.draw();last=performance.now();hud();tone(220,460)
+ scene.draw();last=0;hud();tone(220,460)
 }
 function pause(){if(state==='playing')panel('paused')}
-$('#go').onclick=start;$('#pause').onclick=pause;$('#back').onclick=()=>select(index)
+$('#go').onclick=start;$('#pause').onclick=pause;$('#back').onclick=()=>panel('menu')
 $('#sound').onclick=e=>{sound=!sound;e.target.textContent=sound?'Sound on':'Sound off'}
 window.onresize=()=>{if(g){scene.resize();scene.draw()}}
 window.onblur=pause
 document.onvisibilitychange=()=>{if(document.hidden)pause()}
 window.onkeydown=e=>{
- if(state==='intro'){
-  if(['Escape','Space','Enter'].includes(e.code)){e.preventDefault();if(!e.repeat)skipIntro()}
+ if(state==='story'){
+  if(['Escape','Space','Enter'].includes(e.code)){e.preventDefault();if(!e.repeat)skipStory()}
   return
  }
  if(e.code==='Escape'&&!e.repeat){if(state==='paused')start();else pause()}
@@ -130,7 +136,7 @@ function hud(){
 const axis=(a,b)=>Number(keys.has(a)||keys.has(b))
 function frame(now){
  if(state!=='playing')return
- let dt=Math.max(0,(now-last)/1000);last=now
+ let dt=last?Math.max(0,(now-last)/1000):0;last=now
  const x=stick?.dx??axis('KeyD','ArrowRight')-axis('KeyA','ArrowLeft')
  const z=stick?.dz??axis('KeyS','ArrowDown')-axis('KeyW','ArrowUp')
  const seen=g.seen
@@ -142,12 +148,6 @@ function frame(now){
  for(const n of g.events){tone(670,1340);toast='+ $'+n;until=g.time+.92}
  g.events.length=0
  scene.draw();hud()
- if(g.result){
-  if(g.result==='Heist complete'){
-   try{localStorage.setItem(record(index),Math.max(score(g),best(index)))}catch{}
-   tone(390,1300,.52)
-  }else tone(310,55,.55)
-  panel('result')
- }
+ if(g.result)finishStage()
 }
-select(0)
+panel('menu')

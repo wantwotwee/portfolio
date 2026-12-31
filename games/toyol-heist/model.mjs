@@ -1,11 +1,12 @@
+import {dressPlan} from './layout.mjs'
 export const levels=[
  {name:'Kampung House',target:500,limit:75,cols:2,rows:2,props:['sofa','table','table','shelf']},
  {name:'Office After Hours',target:950,limit:90,cols:3,rows:2,props:['desk','shelf','desk','desk','table','desk']},
- {name:'Midnight Mall',target:1600,limit:110,cols:4,rows:3,props:['shop','plant','shop','shop','shop','fountain','bench','shop','bench','shop','plant','shop']}
+ {name:'Midnight Mall',target:1600,limit:110,cols:4,rows:3,props:['shop','plant','shop','shop','shop','carousel','bench','shop','bench','shop','plant','shop']}
 ]
 export const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
-const sizes={sofa:[3,1.6],table:[2.7,1.55],shelf:[1.35,3],desk:[3,1.55],shop:[2.9,1.7],plant:[1.6,2.8],fountain:[3,3],bench:[3,1.3]}
+const sizes={sofa:[3,1.6],table:[2.7,1.55],shelf:[1.35,3],desk:[3,1.55],shop:[2.9,1.7],plant:[1.6,2.8],carousel:[3,3],bench:[3,1.3]}
 export function create(level=0,random=Math.random){
  const l=levels[level],w=l.cols*5+2,h=l.rows*5+2
  const g={...l,w,h,level,random,time:0,money:0,alert:0,steal:0,player:{x:1,z:h-1,a:0},guards:[],blocks:[],loot:[],events:[],result:'',pockets:0}
@@ -20,6 +21,7 @@ export function create(level=0,random=Math.random){
  for(let i=0;i<l.cols;i++)item(3.5+5*i,1,100,'coins')
  for(let j=0;j<l.rows;j++)item(w-1,3.5+5*j,75)
  if(level)for(let j=1;j<l.rows;j++)for(let i=0;i<l.cols;i++)item(3.5+5*i,1+5*j,75)
+ dressPlan(g,item)
  function patrol(x,z,r,b,cat=false,offset=0,reverse=false){
   const points=[[x,z],[r,z],[r,b],[x,b]].map(([a,c])=>({x:1+5*a,z:1+5*c}))
   if(reverse)points.reverse()
@@ -30,7 +32,7 @@ export function create(level=0,random=Math.random){
  }
  patrol(0,0,2,1)
  patrol(1,1,2,2,true,1)
- if(level===1){patrol(2,0,3,2,false,2,true);patrol(0,0,1,2,false,2,true);patrol(1,0,3,1,false,2)}
+ if(level===1){patrol(3,0,4,2,true,1);patrol(2,0,3,2,false,2,true);patrol(0,0,1,2,false,2,true);patrol(1,0,3,1,false,2)}
  if(level===2){
   patrol(2,0,4,1,false,2);patrol(0,1,1,3,false,1);patrol(3,1,4,3,false,2)
   patrol(1,2,3,3,false,1,true);patrol(2,1,4,2,true,0,true);patrol(1,0,3,2,false,3)

@@ -60,3 +60,17 @@ test('both larger maps are beatable with movement and timed steals',()=>{
   assert.ok(g.money>=g.target)
  }
 })
+test('all valuables can be collected from the entrance without crossing cover',()=>{
+ for(let i=0;i<3;i++){
+  const g=game(i),q=[[1,g.h-1]],visited=new Set(),remaining=new Set(g.loot)
+  for(let j=0;j<q.length;j++){
+   const [x,z]=q[j],key=x+','+z
+   if(visited.has(key)||x<.38||z<.38||x>g.w-.38||z>g.h-.38)continue
+   visited.add(key)
+   if(g.blocks.some(b=>Math.abs(b.x-x)<b.w/2+.29&&Math.abs(b.z-z)<b.d/2+.29))continue
+   for(const o of remaining)if(Math.hypot(o.x-x,o.z-z)<=(o.height?.98:.73))remaining.delete(o)
+   for(const d of [-.125,.125])q.push([x+d,z],[x,z+d])
+  }
+  assert.deepEqual([...remaining],[],g.name)
+ }
+})

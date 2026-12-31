@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Toyol Heist · Wantwotwee</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=4">
 <canvas id="room" aria-label="Toyol Heist 3D stealth game"></canvas>
 <div id="play" hidden>
 <header>
@@ -26,11 +26,11 @@
 <h1>Toyol <em>Heist</em></h1>
 <p id="desc">Slip past people and cats. Steal enough for your owner before time runs out.</p>
 </div>
-<div id="levels" role="group" aria-label="Choose your location"></div>
+<ol id="levels" aria-label="Heist route"></ol>
 <div class="actions">
 <p id="help"></p>
 <button id="go">Start heist</button>
-<button id="back" hidden>Choose location</button>
+<button id="back" hidden>Main menu</button>
 </div>
 </article>
 </section>
@@ -41,5 +41,5 @@
 <p id="caption" role="status"></p>
 <div id="progress"></div>
 </section>
-<script type="module" src="play.js?v=2"></script>
+<script type="module" src="play.js?v=4"></script>
 </html>

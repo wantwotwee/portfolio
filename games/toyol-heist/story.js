@@ -14,7 +14,7 @@ const lines=[
   'Its owner sends it to steal the jewels behind the glass.',
   'The shutters are down. The night patrol is out.']
 ]
-const duration=11.6
+
 const clamp=x=>Math.max(0,Math.min(1,x))
 function ease(x){x=clamp(x);return x*x*(3-2*x)}
 let w,h,run
@@ -120,15 +120,7 @@ function dash(t){
  ellipse(.312,-.716,.037,.017,'#ffcf6c',-.29)
  c.restore()
 }
-function paint(r){
- const {t,index,location,reduced}=r
- const dpr=Math.min(devicePixelRatio,1.5)
- w=innerWidth;h=innerHeight
- if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
-  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)
- }
- c.setTransform(dpr,0,0,dpr,0,0)
- c.fillStyle='#030b12';c.fillRect(0,0,w,h)
+function paintIntro({t,index,location,reduced}){
  if(t<1.9&&!reduced)coin(t)
  if(t<7.45){
   c.globalAlpha=reduced?1:ease((t-1.22)/.68)
@@ -154,15 +146,103 @@ function paint(r){
    c.globalAlpha=1
   }
  }
+}
+// The summoning coin returns to the table. The last job changes who holds it.
+const treasure=new Image()
+treasure.src='card.webp'
+function epilogue(index,g){
+ const won=g.result==='Heist complete',caught=g.result==='Spotted!'
+ const escape=['A tiny shadow slips past the cat on the steps.','The lift doors close on an empty corridor.','The last guard turns. The display case is empty.']
+ const alarm=['The cat hisses. A lamp flickers on.','A chair scrapes back. Someone saw you.','A torch catches you between the stalls.']
+ const text=won?[escape[index],
+  '$'+g.money+' for the owner. One coin for the Toyol.',
+  ['The owner points to a lit window. Next stop, Office After Hours.','One last job. The jewels at Midnight Mall.','Tonight, the Toyol holds the coin. Who will answer its call?'][index]]:
+  caught?[alarm[index],'The sack splits. Coins scatter across the floor.','The owner calls again. This time, nothing answers.']:
+  ['Dawn creeps over '+g.name+'.','Still $'+(g.target-g.money)+' short. The summons fades.','The Toyol slips away to wait for nightfall.']
+ const cues=won?[[.33,112,67,.14],[.58,125,71,.13],[.83,110,65,.13],[2.85,630,1090,.32],[3.55,1290,885,.42],[4.05,1520,980,.4],[5.6,330,659,1.3],[6.1,494,988,1.5]]:
+  caught?[[.55,480,120,.62],[2.7,1200,600,.26],[3,1470,880,.31],[3.34,920,360,.54],[5.55,135,43,2.3]]:
+  [[.4,340,160,1.4],[2.8,245,112,1.5],[5.55,165,69,2.4]]
+ return {won,caught,text,cues,cuts:[0,2.6,5.35,8.8]}
+}
+function payout(t,won){
+ const size=Math.min(w,h)
+ glow(w*.5,h*.48,size*.55,won?'#a85a1a82':'#683e2f65')
+ // Stagger the launch, spin and bounce of each coin.
+ for(let i=0;i<13;i++){
+  const u=t-i*.065
+  if(u<0)continue
+  const x=w*.5+size*Math.sin(i*7.3)*.44*Math.min(u,1.6)
+  const floor=h*.65+size*.04*Math.sin(i*12)
+  const fall=u<.88?.65*u*u-.19*u:.336+Math.abs(Math.sin((u-.88)*9))*(-.082)*Math.exp(-3*(u-.88))
+  const y=floor+size*(fall-.336)
+  const r=size*(.019+.007*(i%3))
+  const tilt=.25+.74*Math.abs(Math.cos(u*10+i))*(1-ease((u-.8)/.65))
+  ellipse(x,floor+r*.2,r*1.1,r*.21,'#000b')
+  ellipse(x,y+r*.13,r,r*tilt,'#925021')
+  ellipse(x,y,r,r*tilt,'#ffd57b')
+  ellipse(x,y,r*.77,r*tilt*.77,'#b27632')
+  ellipse(x,y,r*.27,r*tilt*.27,'#452716')
+ }
+}
+function paintEnding(r){
+ const {index,location,t,ending:e,reduced}=r
+ if(t<2.6){
+  destination(location,index,reduced?0:t)
+  if(!e.won&&!e.caught)glow(w*.52,h*.35,w+h,'#ffc27680')
+  if(!reduced){
+   c.save()
+   c.translate(w,0);c.scale(-1,1)
+   c.fillStyle='#02090ef5';c.fillRect(0,h*.738,w,h*.262)
+   dash(e.caught?Math.min(t,1.18):t)
+   c.restore()
+   if(e.caught){
+    const x=w*(.85-.36*ease(t/1.1))
+    glow(x,h*.58,Math.min(w,h)*.46,'#fff0a9c9')
+   }
+  }
+ }else if(t<5.35){
+  const u=t-2.6
+  if(!reduced)payout(u,e.won)
+  c.save()
+  c.globalAlpha=e.won?1:1-.9*ease((u-1.2)/1.45)
+  coin(reduced?1.08:u)
+  c.restore()
+ }else{
+  const u=t-5.35,win=e.won&&treasure.naturalWidth
+  const point=picture(win?treasure:summon,reduced?1:1+.13*ease(u/3.45),win ? .467 : .434,.39)
+  if(point){
+   if(win){
+    glow(...point(.369,.38),h*.14,'#ffd66c80')
+    if(!reduced)glow(...point(.369,.38),h*(.18+.06*Math.sin(u*4)),'#ffd37b70')
+   }else{
+    c.fillStyle='rgba(0,8,15,'+(.13+.82*ease((u-1)/2.4))+')';c.fillRect(0,0,w,h)
+    glow(...point(.37,.404),h*.115,'#ffa13570')
+   }
+  }
+ }
+ const fade=Math.min(...e.cuts.map(cut=>Math.abs(cut-t)))
+ c.fillStyle='rgba(3,11,18,'+(1-ease(fade/.28))+')';c.fillRect(0,0,w,h)
+}
+function paint(r){
+ const {t,cuts,text,reduced}=r
+ const dpr=Math.min(devicePixelRatio,1.5)
+ w=innerWidth;h=innerHeight
+ if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)
+ }
+ c.setTransform(dpr,0,0,dpr,0,0)
+ c.fillStyle='#030b12';c.fillRect(0,0,w,h)
+ if(r.ending)paintEnding(r)
+ else paintIntro(r)
  if(!reduced)atmosphere(t)
  const shade=c.createLinearGradient(0,0,0,h)
  shade.addColorStop(0,'#000a14aa');shade.addColorStop(.24,'transparent');shade.addColorStop(.55,'transparent');shade.addColorStop(1,'#010710fc')
  c.fillStyle=shade;c.fillRect(0,0,w,h)
- const part=t<3.65?0:t<7.1?1:2
+ const part=t<cuts[1]?0:t<cuts[2]?1:2
  const caption=$('caption')
- if(caption.textContent!==lines[index][part])caption.textContent=lines[index][part]
- caption.style.opacity=clamp(Math.min(t-[0,3.65,7.1][part],[3.65,7.1,duration][part]-t)*4)
- $('progress').style.width=t/duration*100+'%'
+ if(caption.textContent!==text[part])caption.textContent=text[part]
+ caption.style.opacity=clamp(Math.min(t-cuts[part],cuts[part+1]-t)*4)
+ $('progress').style.width=(t-r.start)/(cuts[3]-r.start)*100+'%'
 }
 function animate(now){
  if(!run)return
@@ -170,24 +250,30 @@ function animate(now){
  if(!document.hidden){
   const previous=r.t
   r.t+=Math.min(.1,Math.max(0,(now-r.last)/1000))
-  if(r.t>=duration){skipIntro();return}
-  for(const [when,a,b,len] of [[.8,1420,920,.55],[1.58,130,58,1.6],[3.8,92,46,2.2],[6.7,160,70,1.25],[8.55,130,80,.11],[8.8,140,70,.14],[9.05,120,60,.15],[9.3,120,60,.15],[9.55,120,60,.15],[9.8,120,60,.15]])
+  if(r.t>=r.cuts[3]){skipStory();return}
+  for(const [when,a,b,len] of r.cues??[[.8,1420,920,.55],[1.58,130,58,1.6],[3.8,92,46,2.2],[6.7,160,70,1.25],[8.55,130,80,.11],[8.8,140,70,.14],[9.05,120,60,.15],[9.3,120,60,.15],[9.55,120,60,.15],[9.8,120,60,.15]])
    if(previous<when&&r.t>=when)r.tone(a,b,len)
   paint(r)
  }
  r.last=now
  r.id=requestAnimationFrame(animate)
 }
-export function skipIntro(){
+export function skipStory(){
  if(!run)return
  const r=run;run=null;cancelAnimationFrame(r.id)
  film.hidden=true;$('skip').blur();r.done()
 }
-export function intro(index,g,tone,done){
+export function story(index,g,tone,done){
+ const ending=g.result?epilogue(index,g):null
+ // A successful handoff leads directly to the next location, so skip the
+ // repeated summoning sequence and open on the destination itself.
+ const arrival=!ending&&index>0
+ const start=arrival?7.1:0
  film.hidden=false
  $('stamp').textContent='0'+(index+1)+' / '+g.name
- run={index,tone,done,location:document.querySelectorAll('#levels img')[index],t:0,last:performance.now(),reduced:matchMedia('(prefers-reduced-motion: reduce)').matches}
- $('skip').onclick=skipIntro
+ run={index,tone,done,ending,text:ending?.text??lines[index],cuts:ending?.cuts??[0,3.65,7.1,11.6],
+  cues:ending?.cues,location:document.querySelectorAll('#levels img')[index],start,t:start,last:performance.now(),reduced:matchMedia('(prefers-reduced-motion: reduce)').matches}
+ $('skip').onclick=skipStory
  paint(run)
  run.id=requestAnimationFrame(animate)
 }
