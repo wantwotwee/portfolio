@@ -16,17 +16,17 @@ window.DIGITAL_GUIDE_CONFIG = {
 window.DIGITAL_GUIDES = [
   {
     id: "cloudflare-github-pages",
-    title: "Connect Your Domain to GitHub Pages",
+    title: "Secure a cheap domain name with free server hosting",
     categories: ["Tech"],
     image: "assets/tech-guide.webp",
     imageAlt: "Laptop showing a domain connection diagram",
-    summary: "Give your GitHub Pages site a custom address using Cloudflare.",
+    summary: "Learn how to get a .com domain from around S$20 per year and publish your website with free web hosting. Domain prices vary by name and renewal rate.",
     includes: [
-      "Add and verify your domain in GitHub Pages.",
-      "Set up the DNS records in Cloudflare.",
-      "Check HTTPS and fix common redirect issues."
+      "Find and register an affordable .com domain.",
+      "Connect your domain to free hosting for your website.",
+      "Enable HTTPS and check that your website loads securely."
     ],
-    call: "Bring your domain questions. I’ll show you how I check DNS records and spot what’s keeping a site from loading.",
+    call: "Bring your domain and hosting questions. I’ll show you how I connect a domain to a live website and help you understand your next steps.",
     published: "2026-07-14",
     featured: 1
   },
