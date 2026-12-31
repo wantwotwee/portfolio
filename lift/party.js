@@ -82,14 +82,20 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
    box(torso,white,0,.15,-.19,.189,.445,.026)
    for(const k of [-1,1])box(torso,red,k*.069,.29,-.23,.135,.093,.046).rotation.z=k*.28
    for(let i=0;i<3;i++)orb(torso,gold,0,.116-i*.136,-.211,.021,.021,.018)
-   box(n,skin,0,0,0,.545,.59,.51)
-   box(n,'#412721',0,.289,.013,.576,.133,.528)
-   const original=texture(128,128,g=>{
-    g.fillStyle=skin;g.fillRect(0,0,128,128);g.fillStyle=dark
-    for(let i of [32,83]){g.fillRect(i,52,11,15);g.fillRect(i-5,39,22,5)}
-    g.lineWidth=6;g.strokeStyle=dark;g.beginPath();g.arc(64,73,23,.3,2.84);g.stroke()
-   })
-   sign(n,original,0,-.026,-.261,.534,.534)
+   rod(n,'#cf946e',0,-.298,0,.103,.134)
+   orb(n,'#cf946e',0,-.025,.025,.199,.271,.207)
+   orb(n,'#161316',0,.13,.059,.228,.208,.212)
+   const portrait=new T.TextureLoader().load(new URL('./new-year-face.webp',import.meta.url).href)
+   portrait.colorSpace=T.SRGBColorSpace
+   const surface=new T.PlaneGeometry(.535,.711,24,24)
+   const vertices=surface.attributes.position
+   for(let i=0;i<vertices.count;i++){
+    const x=vertices.getX(i),y=vertices.getY(i)
+    vertices.setZ(i,.25-2.12*x*x-1.08*y*y)
+   }
+   const face=new T.Mesh(surface,new T.MeshBasicMaterial({map:portrait,alphaTest:.5}))
+   face.rotation.y=Math.PI
+   place(n,face,0,.043,0)
   }
   for(let k of [-1,1]){
    let arm=bone(k*.414,1.215,.227,.526,.322),leg=bone(k*.151,.418,.242,.786,.296)
