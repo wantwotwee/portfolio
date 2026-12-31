@@ -1,4 +1,4 @@
-import {createParty} from './new-year-room.js'
+import {createParty} from './new-year-room.js?v=10'
 import {sunset} from '../games/landscape.js'
 
 const $=id=>document.getElementById(id)
@@ -682,6 +682,7 @@ function tone(f,d,v=.22,end=f,type='sine'){
  a.connect(g).connect(volume);a.start();a.stop(t+d)
 }
 $('sound').onclick=()=>{sound();if(!volume)return;on=!on;volume.gain.value=on?.32:0;$('sound').setAttribute('aria-pressed',on);$('sound').lastChild.textContent=on?'Sound on':'Muted';tone(640,.24)}
+const dinner=document.body.hasAttribute('data-dinner')
 let party
 const names=['Mokosh Threads','Unemployed Kittens','Expirius Hair Transplant','Wantwotwee','Games room','Happy New Year Room']
 // Keep room IDs and existing bookmarks stable independently of lift order.
@@ -714,7 +715,7 @@ function move(dt){
  pos.x=T.MathUtils.clamp(pos.x+dx,-limit(pos.z),limit(pos.z))
  if(Math.abs(pos.x)<=limit(pos.z+dz))pos.z=Math.max(-3,pos.z+dz)
  else if(forward&&!side)pos.x-=Math.sign(pos.x)*step
- if(!reduced){stride+=dt*10;pos.y=1.59+.018*Math.sin(stride)}
+ if(!reduced){stride+=dt*10;pos.y=(dinner?1.78:1.59)+.018*Math.sin(stride)}
  if(floor===5){
   party.constrain(pos)
  }else if(floor===4){
@@ -732,7 +733,7 @@ function tween(ms,fn){return new Promise(resolve=>{active={ms,start:performance.
 function render(t){
  requestAnimationFrame(render)
  let dt=Math.min(.1,(t-prev)/1000);prev=t
- if(mode==='portfolio'||mode==='redirect'||document.hidden)return
+ if(mode==='portfolio'||mode==='redirect'||document.hidden||$('question').open)return
  if(active){
  let a=active,q=Math.min(1,Math.max(0,(t-a.start)/a.ms))
  a.fn(q*q*(3-2*q))
@@ -741,7 +742,7 @@ function render(t){
  if(mode==='floor'){
  move(dt)
  const lean=floor===4?T.MathUtils.smoothstep(camera.position.z,-.65,3.18):0
- camera.rotation.set(pitch-.38*lean-(floor===5?.105*T.MathUtils.smoothstep(camera.position.z,0,2):0),PI+yaw,0)
+ camera.rotation.set(pitch-.38*lean-(dinner?0:floor===5?.105*T.MathUtils.smoothstep(camera.position.z,0,2):0),PI+yaw,0)
  $('caption').style.opacity=String(1-T.MathUtils.smoothstep(camera.position.z,-1.48,.18)*(floor===4?1:0))
  if(floor===5)party.update(dt,reduced)
  if(!reduced)animate.forEach(fn=>fn(t/1000))
@@ -762,7 +763,7 @@ setInterval(()=>{
  if(floor===3)tone(220,.94,.05,330)
 },980)
 function select(n){
- if(n===5&&!party)party=createParty({T,room,box,rod,orb,group,place,light,texture,sign,shadow,batch,glow,camera,renderer,tone,sound,$})
+ if(n===5&&!party)party=createParty({T,room,box,rod,orb,group,place,light,texture,sign,shadow,batch,glow,camera,renderer,tone,sound,$,dinner,release})
  floor=n;rooms.forEach((r,i)=>r.visible=n===i);lobby.visible=false
  display.material=word(n===5?'B':n===4?'M':n===3?'G':'▼ 0'+(3-n),'#0f0804','#ff691c',128,42,false)
  display.rotation.y=PI
@@ -772,6 +773,11 @@ function arrive(n){
  if(n<0){history.replaceState(null,'',location.pathname);location.reload();return}
  stop();select(n);highlight();openDoors(1);stride=pitch=yaw=0;mode='floor'
  camera.position.set(0,1.59,-2.35);camera.rotation.set(0,PI,0)
+ if(dinner){
+  camera.position.set(0,1.78,.64);pitch=-.195
+  $('choices').hidden=false
+  return
+ }
  $('num').textContent=n===5?'Basement':n===4?'Mezzanine · M':n===3?'Ground floor':'Floor 0'+(3-n)
  $('name').textContent=names[n]
  const next=descent[descent.indexOf(n)+1]
@@ -866,12 +872,13 @@ $('view').onpointerup=e=>{
 $('view').onlostpointercapture=()=>drag=null
 const arrows={ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'}
 const asKey=e=>arrows[e.key]||e.key.toLowerCase()
-$('return-lift').onclick=()=>arrive(5)
+$('return-lift').onclick=()=>dinner?location.assign('/#new-year'):arrive(5)
 onkeydown=e=>{
+ if($('question').open)return
  if(party?.active&&!e.repeat){
   if(e.code==='KeyJ'||e.code==='KeyK')party.punch(e.code==='KeyJ'?0:1)
-  if(e.code==='KeyR')party.reset()
-  if(e.code==='Escape')arrive(5)
+  if(dinner&&e.code==='KeyR')party.reset()
+  if(e.code==='Escape')$('return-lift').click()
  }
  if(e.altKey||e.ctrlKey||e.metaKey)return
  if(mode==='start'&&e.key==='Enter'&&!e.target.closest('button,a'))$('enter').click()
@@ -904,10 +911,11 @@ onblur=release
 document.addEventListener('visibilitychange',release)
 function route(){
  $('ride').hidden=false;document.querySelector('main').hidden=true
- if(hashes.includes(location.hash))arrive(hashes.indexOf(location.hash))
+ if(dinner)arrive(5)
+ else if(hashes.includes(location.hash))arrive(hashes.indexOf(location.hash))
  else if(location.hash){portfolio();if(location.hash!=='#projects')document.getElementById(location.hash.slice(1))?.scrollIntoView()}
  else if(mode!=='start')location.reload()
  if(volume&&mode!=='portfolio')volume.gain.value=on?.32:0
 }
-onhashchange=route;onpageshow=e=>{if(e.persisted)route()};route();requestAnimationFrame(render)
+onhashchange=route;onpageshow=e=>{if(e.persisted){$('question').close();route()}};route();requestAnimationFrame(render)
 }

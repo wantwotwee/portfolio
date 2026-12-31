@@ -1,6 +1,7 @@
+import {banquet} from './banquet.js'
 import * as C from './cannon.js'
 
-export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,shadow,batch,glow,camera,renderer,tone,sound,$}){
+export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,shadow,batch,glow,camera,renderer,tone,sound,$,dinner,release}){
  const red='#bf1527',berry='#750e22',gold='#efad38',white='#fff5dc',dark='#291826',green='#80c448',brown='#7c3e23'
  const palette=[red,gold,white],pick=i=>palette[i%3]
  const wall=texture(256,256,g=>{
@@ -38,6 +39,16 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
   world.addBody(new C.Body({position:vec(x,y,z),shape:new C.Box(vec(w/2,h/2,d/2))}))
  }
  const parts=[],balls=[],dolls=[]
+ const dishes=dinner?banquet({T,p,world,vec,group,box,orb,rod,place,shadow,light}):[]
+ const question=$('question')
+ let hits=0
+ function count(value){
+  hits=value
+  $('hits').textContent=hits+' / 10 hits'
+ }
+ question.oncancel=e=>e.preventDefault()
+ $('again').onclick=()=>{count(0);question.close()}
+ $('dine').onclick=()=>location.assign('/dinner/')
  function part(doll,x,y,z,w,h,d){
   const home=vec(x,y,z)
   const body=new C.Body({mass:1,shape:new C.Box(vec(w/2,h/2,d/2)),position:home.clone(),angularDamping:.72,linearDamping:.32})
@@ -54,7 +65,7 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
  }
  function figure(x,alien){
   const size=alien?.69:1,z=1.23
-  const doll={loose:0,shade:shadowPlane(x,z)}
+  const doll={alien,loose:0,shade:shadowPlane(x,z)}
   dolls.push(doll)
   const bone=(u,v,w,h,d)=>part(doll,x+u*size,v*size,z,w*size,h*size,d*size)
   const connect=(a,b,u,v)=>joint(a,b,x+u*size,v*size,z)
@@ -109,6 +120,11 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
   }
   for(let k of [-1,1]){
    let arm=bone(k*.414,1.215,.227,.526,.322),leg=bone(k*.151,.418,.242,.786,.296)
+   if(!alien){
+    leg.body.mass=0
+    leg.body.type=C.Body.STATIC
+    leg.body.updateMassProperties()
+   }
    connect(body,arm,k*.302,1.426);connect(body,leg,k*.15,.802)
    arm.node.scale.setScalar(size);leg.node.scale.setScalar(size)
    box(arm.node,coat,0,0,0,.231,.514,.303)
@@ -121,7 +137,7 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
  function shadowPlane(x,z){
   return shadow(p,x,z,1.58,1.2,.026)
  }
- figure(.76,false);figure(-.76,true)
+ if(!dinner){figure(.76,false);figure(-.76,true)}
  const sphere=new T.SphereGeometry(1,14,12)
  const latex=palette.map(color=>new T.MeshPhongMaterial({color,shininess:56,specular:0xffe3cd}))
  for(let j=0;j<42;j++){
@@ -138,8 +154,9 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
  }
  const pieces=Array.from({length:90},(_,i)=>({node:box(p,pick(i),0,0,0,.046,.014,.094),velocity:new T.Vector3()}))
  function reset(){
+  count(0)
   for(const d of dolls)d.loose=0
-  for(const a of [...parts,...balls]){
+  for(const a of [...parts,...dishes,...balls]){
    a.body.position.copy(a.home);a.body.velocity.setZero();a.body.angularVelocity.setZero();a.body.quaternion.set(0,0,0,1)
    a.body.aabbNeedsUpdate=true
   }
@@ -161,9 +178,10 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
  light(overlay,0xfff0ca,1.41,-.43,.6,.24)
  let entered=false,feedbackTimer
  function show(value){
+  if(entered&&!value&&!dinner)reset()
   entered=value
   clearTimeout(feedbackTimer)
-  $('feedback').textContent=value?'Move closer · Drag to aim':''
+  $('feedback').textContent=value?(dinner?'Aim at a dish or glass':'Move closer · Drag to aim'):''
   feedbackTimer=setTimeout(()=>$('feedback').textContent='',2800)
   $('party').hidden=$('tools').hidden=$('target').hidden=!value
   $('caption').hidden=$('floors').hidden=value
@@ -171,26 +189,44 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
  }
  function local(){return camera.position.clone().sub(p.position)}
  function punch(index,aim){
-  if(!entered||gloves[index].time<.33)return
+  if(!entered||hits===10||question.open||gloves[index].time<.33)return
   sound();gloves[index].time=0;tone(199,.148,.19,38,'triangle')
   const origin=local(),dir=aim||camera.getWorldDirection(new T.Vector3())
   let hit,best=Infinity
-  for(const a of [...parts,...balls]){
+  for(const a of [...parts,...dishes,...balls]){
    const v=new T.Vector3().copy(a.body.position).sub(origin),distance=v.length(),along=v.dot(dir)
-   if(along<0||distance>3.1)continue
+   if(along<0||distance>(a.kind?4.2:3.1))continue
    const miss=Math.sqrt(Math.max(0,distance**2-along**2))
-   const tolerance=a.radius+(aim?.14:a.doll?.72:.32)
+   const tolerance=a.radius+(aim?.08:a.doll?.72:a.kind?.28:.32)
    if(miss>tolerance)continue
    const score=miss/tolerance+distance*.11+(index?1:-1)*v.dot(new T.Vector3().setFromMatrixColumn(camera.matrixWorld,0))*-.21
    if(score<best){hit=a;best=score}
   }
   clearTimeout(feedbackTimer)
-  $('feedback').textContent=hit?'':origin.z<-.68?'Step closer':'Aim at a dummy or balloon'
+  $('feedback').textContent=hit?'':dinner?'Aim at the table':origin.z<-.68?'Step closer':'Aim at a dummy or balloon'
   feedbackTimer=setTimeout(()=>$('feedback').textContent='',1150)
   if(!hit)return
-  if(hit.doll)hit.doll.loose=1.17
-  const s=hit.doll?1:.064
-  hit.body.applyImpulse(vec((dir.x*13+(index?2:-2))*s,(6+dir.y*5)*s,dir.z*14*s),vec(0,.136,.098))
+  if(hit.doll){
+   if(hit.doll.alien)hit.doll.loose=Infinity
+   else{
+    if(!hit.body.mass)hit=hit.doll.body
+    hit.doll.loose=.3
+   }
+   count(hits+1)
+   if(hits===10)release()
+  }
+  if(hit.kind){
+   const pos=hit.body.position
+   for(const dish of dishes){
+    const v=dish.body.position.vsub(pos)
+    if(dish!==hit&&v.length()>.39)continue
+    const scale=dish.body.mass*(dish===hit?1:.65)
+    dish.body.applyImpulse(vec((dir.x*3+v.x*11+(index?.72:-.72))*scale,(2.4+Math.random())*scale,(dir.z*2.55+v.z*11)*scale),vec(.038,.044,.025))
+   }
+   tone(hit.kind==='glass'?1150:590,.38,.32,318)
+  }
+  const s=hit.doll?(hit.doll.alien?1:.44):.064
+  if(!hit.kind)hit.body.applyImpulse(vec((dir.x*13+(index?2:-2))*s,(6+dir.y*5)*s,dir.z*14*s),vec(0,.136,.098))
   tone(hit.doll?116:444,.31,.67,34,'triangle')
   for(let i=0;i<27;i++){
    const piece=pieces[(i+index*30)%pieces.length]
@@ -201,7 +237,7 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
  world.addEventListener('preStep',()=>{
   for(const a of parts){
    const b=a.body
-   if(a.doll.loose>0)continue
+   if(!b.mass||a.doll.loose>0)continue
    for(const axis of ['x','y','z']){
     b.force[axis]+=(a.home[axis]-b.position[axis])*96-15*b.velocity[axis]
     b.torque[axis]-=(b.quaternion[axis]*7*Math.sign(b.quaternion.w)+.73*b.angularVelocity[axis])
@@ -220,6 +256,14 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
   punch(x<innerWidth/2?0:1,ray.ray.direction)
  }
  function constrain(pos){
+  if(dinner){
+   pos.z=Math.max(.21,pos.z)
+   const x=pos.x,z=pos.z-p.position.z-.85
+   if(Math.abs(x)<2.08&&Math.abs(z)<1.18){
+    if(2.08-Math.abs(x)<1.18-Math.abs(z))pos.x=x<0?-2.08:2.08
+    else pos.z=p.position.z+.85+(z<0?-1.18:1.18)
+   }
+  }
   for(const d of dolls){
    const centre=d.body.body.position
    const dx=pos.x-centre.x,dz=pos.z-p.position.z-centre.z
@@ -233,6 +277,7 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
   pos.x=T.MathUtils.clamp(pos.x,-2.55,2.55)
  }
  function update(dt,reduced){
+  if(question.open)return
   const pos=local()
   if(entered!==(camera.position.z>.1))show(!entered)
   for(const d of dolls)d.loose=Math.max(0,d.loose-dt)
@@ -241,7 +286,7 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
    if(v.length()<.53&&v.length()>.001)a.body.velocity.vadd(v.unit().scale(dt*12),a.body.velocity)
   }
   world.step(1/60,dt,7)
-  for(const a of [...parts,...balls]){
+  for(const a of [...parts,...dishes,...balls]){
    a.node.position.copy(a.body.position);a.node.quaternion.copy(a.body.quaternion)
   }
   for(const d of dolls){
@@ -262,11 +307,12 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
    g.fist.position.set(g.k*(Math.min(.35,eye.aspect*.276)*(1-t)+.069*t),-.259+.246*t,-.78-.23*t)
    g.fist.rotation.set(-.32-t*.73,0,g.k*.34)
   }
+  if(hits===10&&gloves.every(g=>g.time>=.33))question.showModal()
  }
  function draw(){
   if(!entered)return
   renderer.autoClear=false;renderer.clearDepth();renderer.render(overlay,eye);renderer.autoClear=true
  }
- $('reset-party').onclick=reset
+ if(dinner)$('reset-party').onclick=reset
  return {update,constrain,draw,tap,punch,reset,hide:()=>show(false),get active(){return entered}}
 }

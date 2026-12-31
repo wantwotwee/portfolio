@@ -1,8 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,"><title>Wantwotwee — The Portfolio Lift</title><meta name="description" content="Ride the lift through Wan Ariff’s projects, from Mokosh Threads to Unemployed Kittens and Expirius. Explore the illustrated build guides.">
-<link rel="stylesheet" href="lift/style.css?v=6"><script type="module">import("./lift/portfolio-lift.js").then(module=>module.ready).finally(()=>document.documentElement.classList.remove("loading"))</script><script>document.documentElement.classList.add("loading")</script></head>
+<link rel="stylesheet" href="lift/style.css?v=10"><script type="module">import("./lift/portfolio-lift.js?v=10").then(module=>module.ready).finally(()=>document.documentElement.classList.remove("loading"))</script><script>document.documentElement.classList.add("loading")</script></head>
 <body>
+<dialog id="question" aria-labelledby="satisfied"><h2 id="satisfied">Are you satisfied?</h2>
+<button class="primary" id="dine">Yes</button> <button id="again">No</button></dialog>
 <div id="ride" hidden>
 <canvas id="view" aria-label="First-person industrial lift"></canvas>
 <div class="lens"></div>
@@ -10,7 +12,7 @@
 <nav><button id="sound" aria-label="Toggle sound" aria-pressed="true"><i></i><span>Sound on</span></button><a href="#projects">Portfolio <b>&#8599;</b></a></nav></header>
 <div id="target" hidden><span id="feedback" aria-live="polite"></span></div>
 <div id="tools" hidden>
-<button id="return-lift">← Lift</button><button id="reset-party">Reset</button>
+<button id="return-lift">← Lift</button><span id="hits">0 / 10 hits</span>
 </div>
 <div id="panel">
 <button id="enter" class="primary">Enter <svg width="22" height="20" viewBox="0 0 22 20"><path d="M2 2l8 8-8 8M11 2l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.5"/></svg></button>

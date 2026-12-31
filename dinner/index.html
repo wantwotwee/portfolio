@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><base href="/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Wantwotwee — New Year Dinner</title><meta name="description" content="Celebrate the New Year with a table full of dishes you can knock around.">
+<link rel="stylesheet" href="lift/style.css?v=10"><script type="module">import("./lift/portfolio-lift.js?v=10").then(module=>module.ready).finally(()=>document.documentElement.classList.remove("loading"))</script><script>document.documentElement.classList.add("loading")</script></head>
+<body data-dinner>
+<dialog id="question" aria-labelledby="satisfied"><h2 id="satisfied">Are you satisfied?</h2>
+<button class="primary" id="dine">Yes</button> <button id="again">No</button></dialog>
+<div id="ride" hidden>
+<canvas id="view" aria-label="Interactive New Year dinner table"></canvas>
+<div class="lens"></div>
+<header><a class="brand" href="./"><svg viewBox="0 0 48 32" width="43" fill="currentColor"><path d="M0 3h9l5 17 6-17h8l6 17 5-17h9l-9 27H29l-5-14-5 14H9z"/></svg>Wantwotwee</a>
+<nav><button id="sound" aria-label="Toggle sound" aria-pressed="true"><i></i><span>Sound on</span></button><a href="/#projects">Portfolio <b>&#8599;</b></a></nav></header>
+<div id="target" hidden><span id="feedback" aria-live="polite"></span></div>
+<div id="tools" hidden>
+<button id="return-lift">← Lift</button><button id="reset-party">Reset table</button><span id="hits" hidden></span>
+</div>
+<div id="panel">
+<button id="enter" class="primary">Enter <svg width="22" height="20" viewBox="0 0 22 20"><path d="M2 2l8 8-8 8M11 2l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.5"/></svg></button>
+<button id="quiet" hidden>Enter with reduced motion</button>
+<div id="choices" hidden>
+<div id="caption"><small id="num"></small><h1 id="name"></h1><small id="hint">Hold ↑ to visit · Drag to look</small></div>
+<div id="pad" role="group" aria-label="Movement">
+<button data-key="w" aria-label="Move forward W">↑<kbd>W</kbd></button>
+<button data-key="a" aria-label="Move left A">←<kbd>A</kbd></button>
+<button data-key="s" aria-label="Move backward S">↓<kbd>S</kbd></button>
+<button data-key="d" aria-label="Move right D">→<kbd>D</kbd></button>
+</div>
+<div id="party" hidden><span>Press J and K to punch</span><span>Tap to Punch</span></div>
+<div id="floors"><button id="up">↑ Go back up</button><button id="down" class="primary">↓ Next floor</button></div>
+</div>
+<button id="skip" hidden>Skip animation →</button>
+</div><div id="status" role="status" hidden></div>
+</div>
+<main hidden><a href="/#new-year">Return to lift</a></main></body></html>

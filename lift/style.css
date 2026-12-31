@@ -43,3 +43,10 @@ kbd{position:absolute;right:4px;bottom:1px;font:11px Plex;color:#ff976a}
 #feedback{position:absolute;top:20px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#fff;font:12px Plex;text-shadow:0 2px 3px black;background:#100907b8;border-radius:4px;padding:6px 9px}
 #feedback:empty{display:none}
 @media(max-height:520px){#tools{top:55px}}
+#hits{display:flex;align-items:center;background:#1b0e08dc;border:1px solid #ffc66c;padding:0 14px;font:14px Plex;color:#ffe2a7}
+#question{border:2px solid #efbb69;border-radius:8px;color:#fff1d7;background:linear-gradient(140deg,#8b1826,#350e16);text-align:center;padding:clamp(22px,5vw,54px);box-shadow:0 24px 70px #0009}
+#question::backdrop{background:#110407a8}
+#question h2{margin:0 0 26px;font:clamp(22px,4vw,42px) Space}
+#question button{min-width:94px;margin:5px}
+#question .primary{background:#ffcf75;box-shadow:none}
+@media(min-aspect-ratio: 4/3){#tools{right:4vw;width:auto}}
