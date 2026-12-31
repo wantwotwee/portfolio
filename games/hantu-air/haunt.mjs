@@ -2,16 +2,30 @@ import {course} from './river.mjs'
 const crossings=[12,48,85,129,171]
 const flights=[32,69,108,149,191]
 export function haunting(){
- return {flight:0,repelled:0,stage:'quiet',index:0,side:1,time:0,light:0,pulls:0,look:0,grip:0,near:0}
+ return {flight:0,repelled:0,stage:'quiet',index:0,side:1,time:0,light:0,hits:0,lastHit:-10,look:0,grip:0,near:0}
 }
-export function advance(h,d,dt,lit,pull,batLit=false){
+export const requiredHits=10
+export const attacking=h=>h.stage==='grab'||h.stage==='stare'
+export const ready=h=>attacking(h)&&h.time>=.4&&h.hits<requiredHits
+export function strike(h,hit){
+ if(!ready(h))return
+ if(!hit){h.stage='sink';h.time=0;return}
+ h.hits++
+ h.lastHit=h.time
+}
+export function clue(h,touch){
+ if(!ready(h))return ''
+ const part=h.stage==='grab'?'hand':'face'
+ return (touch?'Tap the ':'Click or scroll on the ')+part+'! · '+h.hits+'/'+requiredHits
+}
+export function advance(h,d,dt,batLit=false){
  h.time+=dt
  function enter(stage){h.stage=stage;h.time=0}
  switch(h.stage){
  case 'quiet':
   if(d>=crossings[h.index]){
    h.side=Math.random()<.5?-1:1
-   h.light=h.pulls=0
+   h.light=h.hits=0;h.lastHit=-10
    enter('wake')
   }else if(d>=flights[h.flight]&&d<course){
    h.side=Math.random()<.5?-1:1
@@ -36,14 +50,10 @@ export function advance(h,d,dt,lit,pull,batLit=false){
   if(h.time>1.6)enter(h.index%2?'grab':'stare')
   break
  case 'stare':
-  if(h.time>1)h.light=Math.max(0,h.light+dt*(lit?1:-.64))
-  if(h.light>=1.12)enter('release')
-  else if(h.time>6.6-h.index*.45)enter('grab')
-  break
  case 'grab':
-  if(pull===-h.side)h.pulls++
-  if(h.pulls===2)enter('release')
-  else if(h.time>6.4-h.index*.42)enter('sink')
+  if(h.hits===requiredHits){
+   if(h.time-h.lastHit>.27)enter('release')
+  }else if(h.time>8-h.index*.5)enter('sink')
   break
  case 'release':
   if(h.time>1.7){h.index++;enter('quiet')}

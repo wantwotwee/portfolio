@@ -8,13 +8,13 @@ export function launch(){
  return {d:0,x:0,v:0,lateral:0,yaw:0,roll:0,heave:0,side:0,phase:1,time:0,strokes:0,cleared:0,bump:0,done:false,
   duration:1.26,rest:0,fatigue:0,power:1,drive:0}
 }
-export function stroke(b,side,timed=false){
- if(b.done||b.phase<1)return false
- b.side=side||-b.side||-1
+export function stroke(b,side,timed=false,strength=1){
+ if(b.done||b.phase<1||Math.abs(side)!==1)return false
+ b.side=side
  b.steer=side
  b.phase=0;b.rest=0;b.strokes++
  b.duration=1.26+.18*b.fatigue
- b.power=(timed?1.18:1)*(1-.17*b.fatigue)
+ b.power=strength*(timed?1.18:1)*(1-.17*b.fatigue)
  return true
 }
 export function tick(b,dt,brake){
@@ -23,7 +23,7 @@ export function tick(b,dt,brake){
  if(b.phase===1)b.rest+=dt
  b.phase=Math.min(1,b.phase+dt/b.duration)
  // Resist the blade only between immersion and lift-out. Resting restores strength.
- const pull=Math.sin(Math.PI*clamp((b.phase-catchAt)/(releaseAt-catchAt),0,1))
+ const pull=b.phase>=releaseAt?0:Math.sin(Math.PI*clamp((b.phase-catchAt)/(releaseAt-catchAt),0,1))
  b.drive=brake?0:pull*b.power
  b.fatigue=clamp(b.fatigue+dt*(brake||b.phase===1?-.38:pull*.22),0,1)
  b.v+=dt*(b.drive*2.85-b.v*(.16+.051*b.v+(brake?2.5:0)))

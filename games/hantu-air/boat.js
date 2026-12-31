@@ -111,10 +111,27 @@ export function sampan(scene,boat,light){
  scene.add(spray)
  let start=-1
  const origin=V()
- return (b,t,point,water,setback,look,cinematic)=>{
+ return (b,t,point,water,setback,look,cinematic,swing,gripAmount)=>{
   flame.intensity=.81+.026*Math.sin(11*t)
   for(const {arm,shaft,forearm,side} of oars){
-   arm.visible=!cinematic
+   const striking=swing&&swing.side===side
+   arm.visible=!cinematic&&(striking||Math.max(look,gripAmount)<.38)
+   if(striking){
+    // Rotate the actual oar about the wrist, bringing the blade down onto
+    // the projected target, then lift back out of the player's sight line.
+    const contact=ease(swing.age/.135)-ease((swing.age-.16)/.28)
+    const tip=swing.target.clone()
+    const hand=swing.face?V(side*.94,.84,.25):V(side*.31,.97,-.31)
+    hand.y+=.13*(1-contact)
+    tip.y+=.86*(1-contact)
+    tip.z+=.23*(1-contact)
+    const axis=tip.sub(hand)
+    arm.position.copy(hand)
+    shaft.quaternion.setFromUnitVectors(V(side,0,0),axis.normalize())
+    forearm.position.copy(V(-.026,.013,.086).multiply(shaft.scale).applyQuaternion(shaft.quaternion))
+    forearm.lookAt(boat.localToWorld(swing.face?V(side*.62,.6,.75):V(side*.41,.64,.34)))
+    continue
+   }
    const active=side===b.side
    const f=active?b.phase:0
    const reach=ease(f/catchAt),pull=ease((f-catchAt)/(releaseAt-catchAt))
@@ -132,7 +149,7 @@ export function sampan(scene,boat,light){
    shaft.rotation.z=side*(.11-.79*dip+.045*(lift-reset))
    forearm.position.copy(V(-.026,.013,.086).multiply(shaft.scale).applyQuaternion(shaft.quaternion))
    forearm.lookAt(boat.localToWorld(V(side*(.492+.16*back),.50,.04+back*(.53+setback))))
-   if(active&&b.phase>=catchAt&&lastStroke!==b.strokes){
+   if(active&&b.phase>=catchAt&&b.phase<releaseAt&&lastStroke!==b.strokes){
     lastStroke=b.strokes
     origin.copy(shaft.localToWorld(V(1.18,0,0)))
     water.splash(origin,t)

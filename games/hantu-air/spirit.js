@@ -25,6 +25,7 @@ export function revenant(boat){
   mount.visible=h.grip>.01
   mount.scale.x=h.side
   mount.position.set(h.side*(.48+.56*(1-h.grip)),.582-.99*(1-h.grip)+.009*Math.sin(17*t),-1.31)
+  hand.position.y=h.stage==='grab'&&h.hits?-.09*Math.sin(Math.PI*Math.min(1,Math.max(0,(h.time-h.lastHit-.11)/.27))):0
   hand.rotation.x=.052*Math.sin(13*t)
  }
 }

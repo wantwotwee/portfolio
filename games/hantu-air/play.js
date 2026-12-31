@@ -1,19 +1,19 @@
 import * as T from './three.js'
-import {center,course,launch,stroke,tick,clamp,markers,readyAt,catchAt} from './river.mjs'
+import {center,course,launch,stroke,tick,clamp,markers,readyAt,catchAt} from './river.mjs?v=2'
 import {environment,landmarks,V} from './art.js'
 import {riverSurface} from './water.js'
-import {sampan} from './boat.js'
-import {haunting,advance} from './haunt.mjs'
-import {mist,revenant} from './spirit.js'
+import {sampan} from './boat.js?v=2'
+import {haunting,advance,attacking,ready,strike,clue,requiredHits} from './haunt.mjs?v=2'
+import {mist,revenant} from './spirit.js?v=2'
 import {swarm} from './bats.js'
 import {sequence} from './film.js'
 let film,batLit=false,splash,riverGain
-let h=haunting(),onEyes=false
+let h=haunting(),swing=null,hitTest=null
 const $=s=>document.querySelector(s),view=$('#view'),menu=$('section'),go=$('#go')
 const mobile=matchMedia('(pointer:coarse)').matches,still=matchMedia('(prefers-reduced-motion: reduce)').matches
-let b=launch(),mode='menu',torch=true,sound=true,audio,noise,clock=0,last=0,request=null,timed=false
+let b=launch(),mode='menu',torch=true,sound=true,audio,noise,clock=0,last=0,request=null,brakeTime=0
 const keys=new Set(),aim={x:.25,y:-.05},target={...aim}
-const controls=mobile?'Hold Row to paddle. Hold Left or Right to steer. Drag across the river to aim your torch.':'W to row ahead · A / D to steer · S to brake\nMove the mouse to aim · F for torch · Esc to pause'
+const controls=mobile?'Swipe down along either arm to row. Hold Brake to slow down. Drag over the river to aim the torch.':'Hold A / D or ← / → to row. Alternate to go straight.\nHold S or ↓ to brake.\nMouse to aim · F for torch · Esc to pause'
 $('#how').textContent=controls+'\nRow between the six pairs of amber lights.'
 function wash(volume,duration,freq,delay=0){
  if(!audio||!sound)return
@@ -69,11 +69,11 @@ function knock(){
 }
 $('#sound').onclick=()=>{sound=!sound;$('#sound').textContent=sound?'Sound on':'Sound off';if(sound)listen();else audio?.suspend()}
 function reset(){
- keys.clear();request=null
+ keys.clear();touches.clear();wheelTravel=0;request=null;brakeTime=0
  document.querySelectorAll('.active').forEach(o=>o.classList.remove('active'))
 }
 function start(fresh,intro=false){
- if(fresh){b=launch();h=haunting();onEyes=false;if(!torch)toggle();$("#distance").textContent=course+" m to bridge";target.x=.25;target.y=-.05}
+ if(fresh){b=launch();h=haunting();swing=null;hitTest=null;batLit=false;if(!torch)toggle();$("#distance").textContent=course+" m to bridge";target.x=.25;target.y=-.05}
  reset();listen();mode='rowing';menu.hidden=true;$('#hud').hidden=false
  if(intro)cutscene('intro')
  last=performance.now()
@@ -87,7 +87,7 @@ function pause(done=false){
  $('#how').textContent=done?b.cleared+' of 6 gates · '+b.strokes+' strokes · '+b.time.toFixed(1)+' seconds · '+h.repelled+' flocks repelled':controls
  if(done&&h.stage==='sink'){
   $('#tag').textContent='Field notes 03  /  Lost in the river'
-  $('#copy').textContent='Hantu Air pulled you under, '+Math.ceil(course-b.d)+' metres from the bridge. Paddle away from her grip twice to break free.'
+  $('#copy').textContent='Hantu Air pulled you under, '+Math.ceil(course-b.d)+' metres from the bridge. ' + (mobile?'Tap':'Click or scroll on')+' her face or hand '+requiredHits+' times. One miss is fatal.'
  }
  go.textContent=done?'Row again':'Resume';$('#again').hidden=done
 }
@@ -95,43 +95,115 @@ go.onclick=()=>start(mode!=='pause',mode==='menu');$('#again').onclick=()=>start
 $('#pause').onclick=()=>pause()
 function toggle(){torch=!torch;$('#lamp').textContent=torch?'Torch on':'Torch off';$('#aim').hidden=!torch}
 $('#lamp').onclick=toggle
-const mapping={KeyA:-1,KeyD:1,KeyW:0,ArrowUp:0,ArrowLeft:-1,ArrowRight:1,KeyS:2,ArrowDown:2}
-function press(k){keys.add(k);if(mapping[k]!==2){request=mapping[k];timed=b.phase>=readyAt&&(b.phase<1||b.rest<.18)&&b.strokes>0}}
+const mapping={ArrowLeft:-1,KeyA:-1,ArrowRight:1,KeyD:1,ArrowDown:2,KeyS:2}
+const touches=new Map()
+function queue(side,strength=1){
+ if(attacking(h)||h.stage==='sink')return
+ const timed=b.phase>=readyAt&&(b.phase<1||b.rest<.18)&&b.strokes>0
+ request={side,strength,timed,swipe:strength!==1}
+}
 window.addEventListener('keydown',e=>{
  if(mode==='film'&&['Escape','Space','Enter'].includes(e.code)){e.preventDefault();skip();return}
  if(mode!=='rowing'||e.repeat)return
  if(e.code==='Escape')pause()
  if(e.code==='KeyF')toggle()
- if(e.code in mapping){e.preventDefault();press(e.code)}
+ if(e.code in mapping){
+  e.preventDefault()
+  keys.add(e.code)
+  if(mapping[e.code]===2){brakeTime=.34;request=null}
+  else queue(mapping[e.code])
+ }
 })
 window.addEventListener('keyup',e=>keys.delete(e.code))
-for(const [id,key] of Object.entries({left:'KeyA',right:'KeyD',ahead:'KeyW',stop:'KeyS'})){
- const el=$('#'+id)
- el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);press(key);el.classList.add('active')}
- el.onlostpointercapture=el.onpointerup=el.onpointercancel=()=>{keys.delete(key);el.classList.remove('active')}
+const stop=$('#stop')
+stop.onpointerdown=e=>{
+ stop.setPointerCapture(e.pointerId);keys.add('brake');brakeTime=.34;request=null;stop.classList.add('active')
+}
+stop.onlostpointercapture=stop.onpointerup=stop.onpointercancel=()=>{
+ keys.delete('brake');stop.classList.remove('active')
 }
 window.addEventListener('blur',()=>pause())
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
-view.onpointermove=view.onpointerdown=e=>{
- if(mode!=='rowing')return
+function aimAt(e){
  target.x=clamp(e.clientX/innerWidth*2-1,-.98,.98)
  target.y=clamp(1-2*e.clientY/innerHeight,-.98,.98)
 }
+function attack(e){
+ if(!ready(h)||!hitTest)return
+ const hit=hitTest(e.clientX,e.clientY,e.pointerType==='touch')
+ strike(h,hit)
+ if(!hit){cue();return}
+ if(!swing||swing.impact)swing={start:clock,side:h.side,face:h.stage==='stare',impact:false}
+ wash(.28,.16,1200)
+}
+// Wheel notches and smooth trackpads send different units. Accumulate small
+// pixel deltas and never award more than one strike for a single event.
+let wheelTravel=0,lastWheel=-Infinity
+view.addEventListener('wheel',e=>{
+ if(mode!=='rowing'||!ready(h)||e.ctrlKey||!e.deltaY)return
+ e.preventDefault()
+ if(e.timeStamp-lastWheel>200)wheelTravel=0
+ lastWheel=e.timeStamp
+ wheelTravel+=e.deltaMode?48:Math.abs(e.deltaY)
+ if(wheelTravel<48)return
+ wheelTravel=0
+ attack(e)
+},{passive:false})
+view.onpointerdown=e=>{
+ if(mode!=='rowing'||e.button!==0)return
+ if(e.pointerType==='mouse'){
+  if(attacking(h))attack(e)
+  else aimAt(e)
+  return
+ }
+ view.setPointerCapture(e.pointerId)
+ const x=e.clientX/innerWidth,y=e.clientY/innerHeight
+ // Reserve the lower outer lanes for pulling an oar. A drag starting
+ // over open water keeps control of the beam, even across a sleeve.
+ const arm=y>.43&&Math.abs(x-.5)>.085
+ touches.set(e.pointerId,{x:e.clientX,y:e.clientY,arm,side:x<.5?-1:1,
+  tap:ready(h),stage:h.stage,drag:false})
+}
+view.onpointermove=e=>{
+ if(mode!=='rowing'||attacking(h))return
+ if(e.pointerType==='mouse'){aimAt(e);return}
+ const t=touches.get(e.pointerId)
+ if(!t||t.tap)return
+ const dx=e.clientX-t.x,dy=e.clientY-t.y
+ if(!t.drag&&Math.hypot(dx,dy)>9)t.drag=t.arm&&dy>Math.abs(dx)*.65?'row':'aim'
+ if(t.drag==='aim')aimAt(e)
+ if(t.drag==='row'&&!t.stroke&&dy>clamp(innerHeight*.067,24,46)){
+  queue(t.side,.78);t.stroke=request
+ }
+ if(t.stroke){
+  const power=clamp(.68+dy/(innerHeight*.46),.78,1.14)
+  if(request===t.stroke)t.stroke.strength=power
+  else if(b.strokes===t.stroke.number&&b.phase<.6)b.power=t.stroke.base*power
+ }
+}
+view.onpointerup=e=>{
+ const t=touches.get(e.pointerId)
+ touches.delete(e.pointerId)
+ if(!t||mode!=='rowing')return
+ if(t.tap&&h.stage===t.stage&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<22)attack(e)
+ else if(!t.tap&&!t.drag&&!attacking(h))aimAt(e)
+}
+view.onpointercancel=e=>touches.delete(e.pointerId)
+view.oncontextmenu=e=>e.preventDefault()
 function warning(){
- const box=$('#warning'),left=h.side>0
- const key=mobile?(left?'Left':'Right'):(left?'A':'D')
- const msg={
+ const box=$('#warning')
+ const msg=attacking(h)?clue(h,mobile):{
   dive:torch?'Shine the torch on the bats':(mobile?'Switch your torch on':'Press F to light your torch'),
   strike:'The bats knocked you off pace!',
   scatter:'The flock scatters',
-  wake:'Something stirs to your '+(left?'right':'left')+'…',
-  stare:torch?'Hold the beam on her eyes':(mobile?'Switch your torch on':'Press F to light your torch'),
-  grab:'Hold '+key+' to escape · '+h.pulls+'/2',
+  wake:'Something stirs to your '+(h.side>0?'right':'left')+'…',
   sink:'Beneath the water…'
  }[h.stage]
  box.hidden=!msg
+ box.classList.toggle('clue',attacking(h))
+ $('#aim').hidden=!torch||attacking(h)
  if(msg&&box.firstChild.textContent!==msg)box.firstChild.textContent=msg
- box.lastChild.style.width=(h.stage==='dive'?Math.min(100,h.light*100/.54):h.stage==='stare'?Math.min(100,h.light*100/1.12):h.stage==='grab'?100*(1-h.time/(6.4-h.index*.42)):0)+'%'
+ box.lastChild.style.width=(h.stage==='dive'?Math.min(100,h.light*100/.54):0)+'%'
 }
 function cue(){
  if(h.stage==='quiet')return
@@ -153,23 +225,30 @@ function cue(){
  }
 }
 function move(dt){
- const held=[...keys].map(k=>mapping[k])
- const brake=held.includes(2)
- if(brake)request=null
- const side=request??held.find(n=>Math.abs(n)===1)??held[0]
- const grabbing=h.stage==='grab',blocked=['stare','sink'].includes(h.stage)
- if(!brake&&!blocked&&(!grabbing||side!==0)&&side!==undefined&&stroke(b,side,request!==null&&timed)){
-  request=null
+ const brake=brakeTime>0||keys.has('ArrowDown')||keys.has('KeyS')||keys.has('brake')
+ const blocked=attacking(h)||h.stage==='sink'
+ brakeTime=Math.max(0,brakeTime-dt)
+ if(blocked||brake)request=null
+ else if(!request&&b.phase===1){
+  // The latest held direction wins until released. Do not rely on OS key repeat.
+  let held
+  for(const key of keys)held=mapping[key]
+  if(held)request={side:held,strength:1,timed:false}
  }
- const bump=b.bump
- const before=b.phase,stage=h.stage
+ const side=request?.side
+ if(!brake&&side&&stroke(b,side,request.timed,request.strength)){
+  // A swipe has already reached forward before the downward pull begins.
+  if(request.swipe)b.phase=catchAt*.72
+  request.number=b.strokes;request.base=b.power/request.strength;request=null
+ }
+ const bump=b.bump,before=b.phase,stage=h.stage
  tick(b,dt,brake||blocked)
- if(grabbing)b.v*=Math.exp(-dt*1.6)
- const catchWater=!brake&&before<catchAt&&b.phase>=catchAt
- const pull=catchWater?b.steer:null
- if(catchWater)paddle()
- advance(h,b.d,dt,onEyes,pull,batLit)
- if(stage!==h.stage){request=null;cue()}
+ if(!brake&&!blocked&&before<catchAt&&b.phase>=catchAt)paddle()
+ advance(h,b.d,dt,batLit)
+ if(stage!==h.stage){
+  if(attacking(h)){request=null;touches.clear();b.phase=1;b.side=0}
+  cue()
+ }
  if(h.stage==='sink'&&h.time>1.3)cutscene('lost')
  if(b.bump>bump)wash(.5,.5,225)
  if(b.done)cutscene('safe')
@@ -230,27 +309,51 @@ async function run(){
   for(const k of ['x','y'])aim[k]+=(target[k]-aim[k])*(1-Math.exp(-dt*14))
   point.set(aim.x,aim.y,.5).unproject(cam).sub(cam.position).normalize()
   const reach=point.y<-.04?clamp(-cam.position.y/point.y,3.4,18):14
-  const eyes=ghost.clone().sub(cam.position)
-  const right=V().crossVectors(eyes,V(0,1,0)).normalize()
-  eyes.addScaledVector(V().crossVectors(right,eyes).normalize(),.076)
-  onEyes=torch&&point.dot(eyes.normalize())>.991
+  // Test the same submerged plane as the water shader. The hand follows
+  // the gunwale, so project the palm and fingers after the boat rolls.
+  hitTest=null
+  if(ready(h)){
+   const project=p=>{
+    p.project(cam)
+    return {x:(p.x+1)*innerWidth/2,y:(1-p.y)*innerHeight/2}
+   }
+   const scale=innerHeight*cam.projectionMatrix.elements[5]/2
+   const face=h.stage==='stare'
+   const spots=face?[ghost.clone()]:[.42,.55,.68,.80].map(x=>
+    boat.localToWorld(V(side*(x+.56*(1-grip)),.64-.99*(1-grip),-1.31)))
+   const discs=spots.map(p=>({r:scale*(face?.289:.145)/p.distanceTo(cam.position),...project(p)}))
+   hitTest=(x,y,touch)=>discs.some(d=>Math.hypot(x-d.x,y-d.y)<=Math.max(touch?29:15,d.r+(touch?13:5)))
+  }
   batLit=bats(h,cam,point,clock)&&torch
   point.multiplyScalar(reach*(1-look)+1.6*look).add(cam.position)
   $('#aim').style.left=50*(aim.x+1)+'%';$('#aim').style.top=50*(1-aim.y)+'%'
   lamp.intensity=torch?175:0
   scene.userData.z=-b.d
   forest(clock);fog(b.d,clock,h.near);claw(h,clock)
-  animate(b,clock,point,water,setback,look,!!film)
+  if(swing&&clock-swing.start>.44)swing=null
+  if(swing){
+   swing.age=clock-swing.start
+   swing.target=swing.face?boat.worldToLocal(ghost.clone()):V(side*.61,.68,-1.31)
+   if(swing.face)swing.target.y=.012
+   if(!swing.impact&&swing.age>=.13){
+    swing.impact=true
+    wash(.92,.22,420);wash(.48,.37,2900)
+    water.splash(boat.localToWorld(swing.target.clone()),clock)
+   }
+  }
+  animate(b,clock,point,water,setback,look,!!film,swing,grip)
   lamp.position.lerp(cam.position,h.stage==='dive'?1:look)
   if(h.stage==='dive'){
    lamp.target.position.copy(point)
    lamp.intensity=torch?Math.min(175,15+180*(1-h.time/h.window)):0
   }
   lamp.intensity*=1-.96*look
+  if(swing&&swing.face)lamp.intensity=0
   if(h.stage==='wake'&&Math.floor(h.time*3)!==Math.floor((h.time-dt)*3)){
    water.splash(boat.localToWorld(V(side*1.66,0,-4.8+h.time*2)),clock)
   }
-  let surface=h
+  const recoil=swing?.impact?Math.sin(Math.PI*clamp((swing.age-.13)/.31,0,1)):0
+  let surface=attacking(h)?{look:look*(1-.37*recoil),light:recoil}:h
   if(film){
    if(film.step(dt,cam,boat,lamp,still,knock)){skip();return}
    if(film.kind==='intro'&&film.shot===2)surface={look:1,light:0}

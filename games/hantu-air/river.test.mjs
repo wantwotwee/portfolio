@@ -13,7 +13,7 @@ for(const hz of [30,60,90]){
  for(let i=0;i<140*hz&&!b.done;i++){
   const next=markers.find(([d])=>d>b.d)
   const err=(next?next[1]:0)-b.x-b.lateral*.8
-  stroke(b,Math.abs(err)<.8?0:Math.sign(err))
+  stroke(b,err<0?-1:1)
   tick(b,1/hz,false)
   assert(Math.abs(b.x)<=width(b.d)-2)
  }
@@ -23,14 +23,14 @@ for(const hz of [30,60,90]){
 }
 const fresh=launch(),timed=launch()
 for(const boat of [fresh,timed]){
- stroke(boat,0,boat===timed)
+ stroke(boat,1,boat===timed)
  for(let i=0;i<20;i++)tick(boat,.01,false)
  assert.equal(boat.d,0,'No thrust before the blade enters')
  for(let i=0;i<107;i++)tick(boat,.01,false)
  assert.equal(boat.phase,1)
 }
 assert(timed.v>fresh.v*1.1)
-for(let i=0;i<2100;i++){stroke(fresh,0);tick(fresh,.01,false)}
+for(let i=0;i<2100;i++){stroke(fresh,-1);tick(fresh,.01,false)}
 assert(fresh.duration>1.4&&fresh.power<.86)
 for(let i=0;i<500;i++)tick(fresh,.01,false)
 assert.equal(fresh.fatigue,0)
