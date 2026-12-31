@@ -1,16 +1,22 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {create,tick,pocket,sees,ray,score} from './model.mjs'
+import {create,tick,dash,dashDistance,sees,ray,score} from './model.mjs'
 const game=(n=0)=>create(n,()=>.5)
-function walk(g,n,x,z,hold=false){for(let i=0;i<n;i++)tick(g,1/60,x,z,hold)}
-test('complete the house via floor loot and a timed rear approach',()=>{
- const g=game()
- walk(g,171,0,-1)
- walk(g,90,1,0,true)
- assert.equal(g.result,'Heist complete')
- assert.equal(g.pockets,1);assert.equal(g.money,550)
- assert.ok(score(g)>g.money)
- const points=score(g);walk(g,60,1,0,true);assert.equal(score(g),points)
+function walk(g,n,x,z){for(let i=0;i<n;i++)tick(g,1/60,x,z)}
+test('dash locks heading, collects loot, recharges and reuses the last heading',()=>{
+ for(const hz of [30,60,120]){
+  const g=game()
+  assert(dash(g,1,0))
+  walk(g,8,-1,0)
+  assert.equal(dash(g,-1,0),false)
+  for(let i=0;i<hz;i++)tick(g,1/hz,0,0)
+  assert.ok(Math.abs(g.player.x-1-dashDistance)<1e-6)
+  assert.equal(g.money,50)
+  tick(g,.5,0,0)
+  assert(dash(g))
+  tick(g,.26,0,0)
+  assert.ok(g.player.x>4.5&&g.dash.stopped)
+ }
 })
 test('walls and furniture block patrol sight even on axis-aligned rays',()=>{
  const g=game(),n=g.guards[0]
@@ -22,13 +28,15 @@ test('walls and furniture block patrol sight even on axis-aligned rays',()=>{
  assert.ok(sees(g,n))
  assert.equal(ray(g,n,0,1,5),5)
 })
-test('a turn interrupts a lift and cats cannot be robbed',()=>{
- const g=game(),[n,c]=g.guards
- n.x=2;n.turn=.2;g.player.x=1;g.player.z=1
- assert.ok(pocket(g,n))
- walk(g,24,0,0,true)
- assert.equal(g.money,0);assert.equal(g.steal,0);assert.ok(g.alert>0)
- assert.equal(pocket(g,{...n,a:Math.PI/2,cat:c.cat}),false)
+test('dash stops at cover and guards and still raises suspicion',()=>{
+ const g=game()
+ g.player.x=3.5
+ dash(g,0,-1);tick(g,.3,0,0)
+ assert(g.dash.stopped&&g.player.z>=9.565)
+ const h=game(),n=h.guards[0]
+ n.x=2.6;n.z=11;n.a=-Math.PI/2;n.wait=1
+ dash(h,1,0);tick(h,.3,0,0)
+ assert(h.dash.stopped&&h.player.x<n.x-.46&&h.alert>0)
 })
 test('table loot can be reached without entering furniture',()=>{
  const g=game();g.player.x=4;walk(g,50,0,-1)
@@ -47,17 +55,23 @@ test('three distinct stages with unique starts, walkable routes and enough loot'
   assert.equal(new Set(g.guards.map(n=>n.x+','+n.z)).size,g.guards.length)
   assert.ok(g.loot.reduce((v,o)=>v+o.value,0)>g.target)
   for(let k=0;k<900;k++){
-   g.alert=0;tick(g,.05,0,0,false)
+   g.alert=0;tick(g,.05,0,0)
    for(const n of g.guards)assert.ok(!g.blocks.some(b=>Math.abs(n.x-b.x)<b.w/2+.38&&Math.abs(n.z-b.z)<b.d/2+.38))
   }
  }
 })
-test('both larger maps are beatable with movement and timed steals',()=>{
- for(const [level,route] of [[1,'rurrrrrruu.lulluuur'],[2,'uuurruurrululuururddr']]){
+test('all stages can be cleared using dash and map loot alone',()=>{
+ const routes=['RullUuuuUrrrR','RurrRrruUrrurUlllLlldr','rlUruuRurulUlurUdrdrRrdrruDuruRd']
+ for(const [level,route] of routes.entries()){
   const g=game(level)
-  for(const cmd of route)walk(g,24,(cmd==='r')-(cmd==='l'),(cmd==='d')-(cmd==='u'),true)
+  for(const key of route){
+   const cmd=key.toLowerCase(),x=(cmd==='r')-(cmd==='l'),z=(cmd==='d')-(cmd==='u')
+   if(cmd!==key)assert(dash(g,x,z))
+   walk(g,24,x,z)
+  }
   assert.equal(g.result,'Heist complete')
-  assert.ok(g.money>=g.target)
+  assert.equal(g.money,g.loot.filter(o=>o.taken).reduce((s,o)=>s+o.value,0))
+  assert.ok(score(g)>g.money)
  }
 })
 test('all valuables can be collected from the entrance without crossing cover',()=>{

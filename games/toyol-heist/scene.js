@@ -1,9 +1,10 @@
+import {loot} from './valuables.js'
 import {patrol} from './patrol.js'
 import {bake,furnishings} from './scenery.js'
-import {toyol} from './toyol.js?v=4'
+import {toyol} from './toyol.js?v=5'
 import * as T from './three.js'
 import {maps,ground,irradiance} from './surfaces.js?v=4'
-import {clamp,ray} from './model.mjs?v=4'
+import {clamp,ray} from './model.mjs?v=5'
 const cube=new T.BoxGeometry(),sphere=new T.SphereGeometry(.5,9,6),tube=new T.CylinderGeometry(.5,.5,1,10),tip=new T.CylinderGeometry(0,.5,1,7)
 const materials=new Map()
 const surfaces=new Map([
@@ -234,28 +235,6 @@ function fan(scene,n,lens){
   verts.needsUpdate=true
  }}
 }
-const facet=new T.CylinderGeometry(.26,.5,.39,5)
-const point=new T.CylinderGeometry(.5,0,.64,5)
-function loot(scene,o){
- const p=group(scene,o.x,o.height+.2,o.z)
- if(o.kind==='gem'){
-  mesh(p,point,0,-.026,0,.77,.82,.77,0x1598cf)
-  mesh(p,facet,0,.30,0,.77,.36,.77,0x67faff)
-  cyl(p,0,.377,0,.32,.016,.32,0xd5ffff,true)
- }else if(o.kind==='coins'){
-  for(let j=0;j<4;j++)cyl(p,0,j*.086-.11,0,.48,.077,.48,j%2?0xffdb33:0xf2870e)
-  cyl(p,0,.19,0,.338,.016,.338,0xffad18,true)
-  box(p,0,.21,0,.142,.017,.142,0xffee67,true).rotation.y=.76
- }else{
-  box(p,0,0,0,.66,.19,.39,0x50bd83)
-  box(p,0,.096,0,.55,.011,.29,0x8ef491,true)
-  box(p,0,0,0,.16,.22,.41,cream,true)
- }
- for(const k of [1,-1]){
-  box(p,.232,.59,.087,k===1?.20:.048,k===1?.048:.23,.05,0xfffaca,true).rotation.x=-.84
- }
- return p
-}
 export function view(canvas){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true})
  const camera=new T.OrthographicCamera(-1,1,1,-1,.1,100)
@@ -308,7 +287,7 @@ export function view(canvas){
    a.fan=fan(scene,n,a.lens);dispose.push(a.fan.dispose)
    return {...a,n}
   })
-  items=g.loot.map(o=>loot(scene,o))
+  items=g.loot.map((o,i)=>loot(scene,o,i))
   ring=new T.Mesh(new T.RingGeometry(.35,.386,40),new T.MeshBasicMaterial({color:0xafff72}))
   ring.rotation.x=-Math.PI/2;scene.add(ring)
   // Only draw an overhead locator where the camera ray crosses a tall prop.
@@ -318,7 +297,7 @@ export function view(canvas){
   dispose.push(()=>{for(const m of [marker,ring]){m.geometry.dispose();m.material.dispose()}})
   resize()
  }
- function draw(){
+ function draw(extra=0){
   const p=g.player
   hero.pose(g)
   if(ride)ride.rotation.y=g.time*.38
@@ -333,11 +312,7 @@ export function view(canvas){
   })
   marker.position.set(p.x,.94*hero.root.scale.y,p.z);marker.material.color.set(g.seen?0xff566c:0xcbff78)
   ring.position.set(p.x,.045,p.z);ring.material.color.set(g.seen?0xff344f:0x9fff61)
-  items.forEach((m,i)=>{
-   const o=g.loot[i];m.visible=!o.taken;m.rotation.y=.64*Math.sin(g.time*1.5+i)
-   if(o.kind==='gem')m.rotation.x=.23*Math.sin(g.time*2+i)
-   m.position.y=o.height+.23+.07*Math.sin(g.time*3+i)
-  })
+  for(const update of items)update(g.time+extra)
   const margin=wide*.36
   const x=g.w<margin*2?g.w/2:clamp(p.x,margin,g.w-margin)
   const span=high*.41,z=g.h<span*2?g.h/2-.58:clamp(p.z,span-1.08,g.h-span+.52)

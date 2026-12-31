@@ -1,4 +1,5 @@
 // The model faces local +Z. Shared rigid meshes keep the animation independent of game physics.
+import {dashDuration} from './model.mjs?v=5'
 import * as T from './three.js'
 const PI=Math.PI
 import {joint,loft,sweep,wrap,fabric} from './rig.js'
@@ -126,43 +127,75 @@ function build(){
 }
 // One Toyol per game. Reuse its geometry and painted materials across restarts.
 let model
+// Soft motes stay in world space as the Toyol slides away from the launch point.
+function dustCloud(){
+ const map=paint(64,64,c=>{
+  const ramp=c.createRadialGradient(32,32,0,32,32,32)
+  ramp.addColorStop(0,'#fff5dc');ramp.addColorStop(.46,'#e5c8a494');ramp.addColorStop(1,'#b8a48400')
+  c.fillStyle=ramp;c.fillRect(0,0,64,64)
+ })
+ const cloud=new T.Group(),plane=new T.PlaneGeometry()
+ for(let i=0;i<13;i++){
+  const puff=new T.Mesh(plane,new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}))
+  puff.rotation.x=-Math.atan2(28,24)
+  cloud.add(puff)
+ }
+ return cloud
+}
+function drift(cloud,d,age,p){
+ cloud.visible=age<.56
+ if(!cloud.visible)return
+ const distance=Math.min(1.35,Math.hypot(p.x-d.x,p.z-d.z))
+ cloud.children.forEach((puff,i)=>{
+  const u=(age-i*.009)/.45
+  puff.visible=u>0&&u<1
+  if(!puff.visible)return
+  const along=distance*i/14-u*.36,side=Math.sin(i*4)*(.1+.42*u)
+  puff.position.set(d.x+along*d.dx+side*d.dz,.07+u*(.12+.06*(i%4)),d.z+along*d.dz-side*d.dx)
+  puff.scale.setScalar((.22+.49*u)*(i%4===0?.42:1))
+  puff.material.opacity=.75*(1-u)**2
+ })
+}
 export function toyol(scene){
  model??=build()
  const {root,body,head,sash,pouch,rig}=model
  root.scale.setScalar(.51) // Crown just below the tabby’s ear tips.
- scene.add(root)
- let prevX,prevZ,last=0,phase=0,stride=0,reach=0,yaw=0,look=0,full=0
+ const cloud=model.cloud??=dustCloud()
+ scene.add(root,cloud)
+ let prevX,prevZ,last=0,phase=0,stride=0,slide=0,yaw=0,look=0,full=0
  const angle=a=>Math.atan2(Math.sin(a),Math.cos(a))
  function pose(g){
-  const {player:p,time:t,mark}=g
+  const {player:p,time:t,dash:d}=g
   const dt=Math.min(.1,Math.max(0,t-last))
   last=t
   const smooth=1-Math.exp(-dt*15)
   const distance=Math.hypot(p.x-(prevX??p.x),p.z-(prevZ??p.z))
   prevX=p.x;prevZ=p.z
+  const age=d?t-d.start:Infinity
+  drift(cloud,d,age,p)
+  const moving=age<dashDuration&&!d.stopped
+  slide+=((moving?1:0)-slide)*(1-Math.exp(-dt*(moving?45:21)))
   stride+=(Math.min(1,distance/Math.max(.001,dt*1.8))-stride)*smooth
-  phase+=distance*PI/.46
-  const steal=!!(mark&&g.steal)
-  const facing=steal?Math.atan2(mark.x-p.x,mark.z-p.z):p.a
-  yaw+=angle(facing-yaw)*(1-Math.exp(-dt*23))
+  if(moving)stride=0
+  else phase+=distance*PI/.46
+  yaw=moving?p.a:yaw+angle(p.a-yaw)*(1-Math.exp(-dt*23))
   root.rotation.y=yaw
   root.position.set(p.x,0,p.z)
-  reach+=((steal?1:0)-reach)*smooth
   let glance=0,nearest=3.1
-  if(!mark)for(const n of g.guards){
+  if(!moving)for(const n of g.guards){
    const dx=n.x-p.x,dz=n.z-p.z,d=Math.hypot(dx,dz)
    if(d<nearest){nearest=d;glance=Math.max(-1.32,Math.min(1.32,angle(Math.atan2(dx,dz)-yaw)))*(g.seen?1:.82)}
   }
   look+=(glance-look)*(1-Math.exp(-dt*7))
   const sway=stride*Math.sin(phase),breath=Math.sin(t*3.4)
-  body.position.y=.013*breath-.036*stride*Math.cos(phase*2)-.05*reach
-  body.rotation.z=.038*sway
-  body.rotation.x=.054+.067*stride+.12*reach
+  body.position.y=.013*breath-.036*stride*Math.cos(phase*2)-.245*slide
+  body.rotation.z=.038*sway-.14*slide
+  body.rotation.x=.054+.067*stride+.32*slide
   head.rotation.order='YXZ'
   head.rotation.x=-.66-.038*breath+.063*stride
-  head.rotation.y=look+.075*Math.sin(1.87*t)
+  head.rotation.y=look*(1-slide)+.075*Math.sin(1.87*t)
   head.rotation.z=-.112+.075*Math.sin(t*1.8)-.045*sway
-  sash.rotation.z=-.23+.26*sway
+  sash.rotation.z=-.23+.26*sway-.7*slide
   full+=(Math.min(1,g.money/g.target)-full)*smooth
   pouch.scale.setScalar(.82+.68*full)
   pouch.rotation.x=.21+.21*sway
@@ -172,18 +205,17 @@ export function toyol(scene){
    const step=phase+(k<0?PI:0)
    const lift=stride*Math.max(0,Math.cos(step))
    const travel=Math.asin(Math.sin(step))*2/PI
-   const y=.473-.123*lift+body.position.y,z=.026+.31*travel*stride
+   const y=.473-.123*lift+body.position.y,z=.026+.31*travel*stride+slide*(k>0?.44:-.21)
    const bend=Math.acos(Math.max(-1,Math.min(1,(y*y+z*z-.28**2-.31**2)/(2*.28*.31))))
    const hip=-Math.atan2(z,y)-Math.atan2(.31*Math.sin(bend),.28+.31*Math.cos(bend))
    thigh.position.y=.568+body.position.y
    thigh.rotation.set(hip,0,k*.14,'ZXY')
    shin.rotation.x=bend
    foot.rotation.set(-hip-bend+.27*lift,k*.15,-k*.14)
-   const grab=k>0?reach:0
-   arm.rotation.set(-.01+k*.48*sway-grab*1.22,0,k*(.39-.28*grab),'ZXY')
-   elbow.rotation.x=-.53+.19*k*sway+grab*.48
+   arm.rotation.set(-.01+k*.48*sway+.95*slide,0,k*(.39+.38*slide),'ZXY')
+   elbow.rotation.x=-.53+.19*k*sway+.24*slide
    hand.rotation.x=.21+.09*breath
-   fingers.rotation.x=.11+.18*Math.sin(t*5+k)+grab*Math.min(1,g.steal*3)
+   fingers.rotation.x=.11+.18*Math.sin(t*5+k)+.35*slide
   }
  }
  return {root,pose}

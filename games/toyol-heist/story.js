@@ -17,7 +17,7 @@ const lines=[
 
 const clamp=x=>Math.max(0,Math.min(1,x))
 function ease(x){x=clamp(x);return x*x*(3-2*x)}
-let w,h,run
+let w,h,run,allowMotion=false
 function glow(x,y,size,color){
  const grad=c.createRadialGradient(x,y,0,x,y,size)
  grad.addColorStop(0,color);grad.addColorStop(1,'transparent')
@@ -121,7 +121,7 @@ function dash(t){
  c.restore()
 }
 function paintIntro({t,index,location,reduced}){
- if(t<1.9&&!reduced)coin(t)
+ if(t<1.9||!summon.naturalWidth)coin(reduced?1.08:t)
  if(t<7.45){
   c.globalAlpha=reduced?1:ease((t-1.22)/.68)
   const point=picture(summon,reduced?1:1+Math.min(.35,w/h*.32)*ease((t-1.8)/5),.473,.401)
@@ -273,6 +273,13 @@ export function story(index,g,tone,done){
  $('stamp').textContent='0'+(index+1)+' / '+g.name
  run={index,tone,done,ending,text:ending?.text??lines[index],cuts:ending?.cuts??[0,3.65,7.1,11.6],
   cues:ending?.cues,location:document.querySelectorAll('#levels img')[index],start,t:start,last:performance.now(),reduced:matchMedia('(prefers-reduced-motion: reduce)').matches}
+ if(allowMotion)run.reduced=false
+ $('motion').hidden=!run.reduced
+ $('motion').onclick=()=>{
+  allowMotion=true
+  cancelAnimationFrame(run.id)
+  story(index,g,tone,done)
+ }
  $('skip').onclick=skipStory
  paint(run)
  run.id=requestAnimationFrame(animate)

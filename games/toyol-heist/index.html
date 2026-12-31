@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Toyol Heist · Wantwotwee</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <canvas id="room" aria-label="Toyol Heist 3D stealth game"></canvas>
 <div id="play" hidden>
 <header>
@@ -15,7 +15,7 @@
 <div id="alert"><div></div></div>
 <div id="notice" role="status"></div>
 <canvas id="map" width="128" height="94" aria-label="Overview of remaining loot"></canvas>
-<footer><span id="tip"></span><button id="steal">Pickpocket</button></footer>
+<footer><span id="tip"></span><button id="dash">Dash</button></footer>
 <div id="pad" hidden><i></i></div>
 </div>
 <section id="overlay">
@@ -29,7 +29,7 @@
 <ol id="levels" aria-label="Heist route"></ol>
 <div class="actions">
 <p id="help"></p>
-<button id="go">Start heist</button>
+<button id="go" disabled>Loading…</button>
 <button id="back" hidden>Main menu</button>
 </div>
 </article>
@@ -37,9 +37,10 @@
 <section id="film" hidden aria-label="Toyol story">
 <canvas id="story" aria-hidden="true"></canvas>
 <small id="stamp"></small>
+<button id="motion" hidden>Play animation</button>
 <button id="skip">Skip ›</button>
 <p id="caption" role="status"></p>
 <div id="progress"></div>
 </section>
-<script type="module" src="play.js?v=4"></script>
+<script type="module" src="play.js?v=5"></script>
 </html>

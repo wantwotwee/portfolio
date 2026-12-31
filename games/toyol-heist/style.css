@@ -7,7 +7,7 @@ button:focus-visible,a:focus-visible{outline:2px solid white;outline-offset:3px}
 #room,#overlay,#play{position:fixed;inset:0;width:100%;height:100%}
 nav,header,footer{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding: max(15px,env(safe-area-inset-top)) 4vw;gap:12px}
 nav{top:0;font-weight:600;font-size:14px;text-shadow:0 2px 6px black}
-nav button,#pause,#steal{border:1px solid #fff3;background:#0d1325db;padding:10px 18px;border-radius:30px}
+nav button,#pause,#dash{border:1px solid #fff3;background:#0d1325db;padding:10px 18px;border-radius:30px}
 #play{font-variant-numeric:tabular-nums}
 header{background:linear-gradient(#05091bf7,transparent);padding:12px 3vw 30px;pointer-events:none;text-shadow:0 2px 4px black}
 #pause{pointer-events:auto}
@@ -19,8 +19,9 @@ strong{display:block;font-size:clamp(17px,2.3vw,28px);color:var(--lime)}
 #notice:empty{display:none}
 footer{bottom:0;background:linear-gradient(transparent,#080b1bcd);padding:12px 3vw max(12px,env(safe-area-inset-bottom));pointer-events:none}
 #tip{text-shadow:0 1px 4px black}
-#steal{font-weight:bold;pointer-events:auto;opacity:.7;white-space:nowrap}
-#steal.ready{opacity:1;background:linear-gradient(90deg,#fff5a6 var(--progress),var(--lime) 0);color:#142310}
+#dash{font-weight:bold;pointer-events:auto;touch-action:none;min-width:108px;min-height:46px;white-space:nowrap;background:linear-gradient(90deg,#496040 var(--progress),#0d1325ed 0)}
+#motion{position:absolute;right:4%;top:calc(max(4%,env(safe-area-inset-top)) + 54px);padding:9px 14px;background:#02101bd9;border:1px solid #ffe6b64d;border-radius:22px;font-size:14px}
+#dash.ready{background:var(--lime);color:#142310}
 #pad{position:absolute;border:1px solid #fff6;width:104px;height:104px;border-radius:50%;background:#14182b80;pointer-events:none}
 #pad i{position:absolute;left:31px;top:31px;width:40px;height:40px;border-radius:50%;background:#dbffa9bc}
 #map{position:absolute;right:4%;bottom:12%;border:1px solid #d1cce555;border-radius:7px;background:#10142bda;pointer-events:none}
@@ -55,6 +56,7 @@ p{margin:0;text-wrap:pretty}
 #help{width:100%;margin-bottom:6px}
 #go,#back{white-space:nowrap;padding:14px 26px;border-radius:30px;font:650 14px system-ui}
 #go{color:#2c1e0c;background:linear-gradient(#ffe7ba,#e6b574);letter-spacing:.04em;min-width:160px}
+#go:disabled{opacity:.65;cursor:wait}
 #go:hover{background:#fff0cb}
 #back{border:1px solid #ffe6b64d;background:#02101bae}
 .summary h1{font-size:min(6vw,85px)}

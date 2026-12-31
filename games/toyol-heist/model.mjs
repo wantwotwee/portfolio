@@ -9,7 +9,7 @@ const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 const sizes={sofa:[3,1.6],table:[2.7,1.55],shelf:[1.35,3],desk:[3,1.55],shop:[2.9,1.7],plant:[1.6,2.8],carousel:[3,3],bench:[3,1.3]}
 export function create(level=0,random=Math.random){
  const l=levels[level],w=l.cols*5+2,h=l.rows*5+2
- const g={...l,w,h,level,random,time:0,money:0,alert:0,steal:0,player:{x:1,z:h-1,a:0},guards:[],blocks:[],loot:[],events:[],result:'',pockets:0}
+ const g={...l,w,h,level,random,time:0,money:0,alert:0,dash:null,player:{x:1,z:h-1,a:Math.PI},guards:[],blocks:[],loot:[],events:[],result:''}
  function item(x,z,value,kind='cash',height=0){g.loot.push({x,z,value,kind,height})}
  l.props.forEach((kind,i)=>{
   const x=3.5+i%l.cols*5,z=3.5+Math.floor(i/l.cols)*5,[width,depth]=sizes[kind]
@@ -28,7 +28,7 @@ export function create(level=0,random=Math.random){
   const p=points[offset],next=points[(offset+1)%4]
   g.guards.push({...p,points,index:(offset+1)%4,cat,a:Math.atan2(next.x-p.x,next.z-p.z),
    range:cat?3.35:4.15+level*.32,angle:cat?.82:.6,speed:(cat?1.42:1.04)+level*.16,
-   wait:0,turn:(level?2.8:4.7)+random()*4,look:0,looted:false})
+   wait:0,turn:(level?2.8:4.7)+random()*4,look:0})
  }
  patrol(0,0,2,1)
  patrol(1,1,2,2,true,1)
@@ -56,10 +56,13 @@ export function sees(g,n){
  if(d<.49)return true
  return d<=n.range&&dx*Math.sin(n.a)+dz*Math.cos(n.a)>=Math.cos(n.angle)*d&&ray(g,n,dx/d,dz/d,d)>=d
 }
-export function pocket(g,n){
- const p=g.player,d=distance(n,p)
- return !n.cat&&!n.looted&&d<=1.38&&d>.49&&
- (p.x-n.x)*Math.sin(n.a)+(p.z-n.z)*Math.cos(n.a)<-.52*d&&ray(g,n,(p.x-n.x)/d,(p.z-n.z)/d,d)>=d
+export const dashDuration=.26,dashCooldown=1.5,dashDistance=2.4
+export function dash(g,dx=0,dz=0){
+ if(g.result||(g.dash&&g.time-g.dash.start<dashCooldown))return false
+ const p=g.player
+ if(Math.hypot(dx,dz)>.08)p.a=Math.atan2(dx,dz)
+ g.dash={start:g.time,x:p.x,z:p.z,dx:Math.sin(p.a),dz:Math.cos(p.a),stopped:false}
+ return true
 }
 function moveGuard(g,n,dt){
  n.walk=false
@@ -78,35 +81,42 @@ function blocked(g,x,z){
   g.guards.some(n=>Math.hypot(n.x-x,n.z-z)<.47)
 }
 export const score=g=>g.money+Math.ceil(Math.max(0,g.limit-g.time)*20)
-export function tick(g,dt,dx,dz,action){
- if(g.result)return
+export function tick(g,dt,dx,dz){
+ // Short steps keep loot, patrol detection and thin barriers active throughout a slide.
+ while(dt>0&&!g.result){
+  const step=Math.min(dt,1/60)
+  move(g,step,dx,dz)
+  dt-=step
+ }
+}
+function move(g,dt,dx,dz){
+ const p=g.player,d=g.dash,age=d?g.time-d.start:Infinity
  g.time+=dt
  if(g.time>=g.limit){g.result='Time’s up';return}
- const p=g.player,speed=dt*3.5/Math.max(1,Math.hypot(dx,dz))
- const x=clamp(p.x+dx*speed,.38,g.w-.38),z=clamp(p.z+dz*speed,.38,g.h-.38)
- if(!blocked(g,x,p.z))p.x=x
- if(!blocked(g,p.x,z))p.z=z
- p.walk=!!(dx||dz)
- if(p.walk)p.a=Math.atan2(dx,dz)
- let seen=false,mark=null
+ if(age<dashDuration&&!d.stopped){
+  const u=age/dashDuration,v=Math.min(1,(age+dt)/dashDuration)
+  const step=dashDistance*(v-u)*(2-u-v)
+  const x=p.x+d.dx*step,z=p.z+d.dz*step
+  if(x<.38||z<.38||x>g.w-.38||z>g.h-.38||blocked(g,x,z))d.stopped=true
+  else {p.x=x;p.z=z}
+  p.walk=false
+ }else{
+  const speed=dt*3.5/Math.max(1,Math.hypot(dx,dz))
+  const x=clamp(p.x+dx*speed,.38,g.w-.38),z=clamp(p.z+dz*speed,.38,g.h-.38)
+  if(!blocked(g,x,p.z))p.x=x
+  if(!blocked(g,p.x,z))p.z=z
+  p.walk=!!(dx||dz)
+  if(p.walk)p.a=Math.atan2(dx,dz)
+ }
+ let seen=false
  for(const n of g.guards){
   moveGuard(g,n,dt)
   n.seeing=sees(g,n)
   if(n.seeing)seen=true
-  if(pocket(g,n)&&(!mark||distance(n,p)<distance(mark,p)))mark=n
  }
  g.seen=seen
  g.alert=clamp(g.alert+dt*(seen?1.05+g.level*.12:-.75),0,1)
  if(g.alert>=1){g.result='Spotted!';return}
- if(mark!==g.mark||!action)g.steal=0
- g.mark=mark
- if(action&&mark){
-  g.steal+=dt
-  if(g.steal>=.42){
-   mark.looted=true;g.steal=0;g.mark=null;g.pockets++
-   g.money+=350;g.events.push(350)
-  }
- }
  for(const o of g.loot){
   if(o.taken||distance(p,o)>(o.height?.98:.73))continue
   o.taken=true;g.money+=o.value;g.events.push(o.value)
