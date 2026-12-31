@@ -58,3 +58,4 @@ kbd{position:absolute;right:4px;bottom:1px;font:11px Plex;color:#ff976a}
  #stick span{width:42%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 30%,#fff2cd,#efba69 55%,#9b5b25);box-shadow:0 3px 6px #000b;border:1px solid #ffefcc;pointer-events:none;transition:transform .12s}
  #stick.held span{transition:none}
 }
+body[data-dinner] #choices.playing{background:linear-gradient(transparent 55%,#080b0b66)}

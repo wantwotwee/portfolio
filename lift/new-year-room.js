@@ -164,8 +164,51 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
  }
  reset()
  const overlay=new T.Scene(),eye=new T.PerspectiveCamera(55,1,.01,5)
+ // The fingers curl independently around the palm as the wrist turns inward.
+ function openHand(fist,k){
+  const ivory='#ffffff',joints=[]
+  orb(fist,ivory,0,0,0,.099,.116,.049)
+  rod(fist,ivory,0,-.142,0,.062,.165)
+  rod(fist,gold,0,-.127,0,.071,.018)
+  rod(fist,berry,0,-.251,0,.075,.226)
+  function digit(base,length,r,thumb){
+   let parent=base
+   for(const fraction of thumb?[.55,.45]:[.43,.32,.25]){
+    const h=length*fraction
+    const pivot=group(parent)
+    rod(pivot,ivory,0,h/2,0,r,h)
+    orb(pivot,ivory,0,h,0,r,r,r)
+    joints.push({pivot,thumb})
+    parent=group(pivot,0,h,0)
+    r*=.94
+   }
+  }
+  for(let i=0;i<4;i++){
+   const base=group(fist,k*(i-1.5)*.044,[.066,.074,.07,.051][i],0)
+   base.rotation.z=k*(1.5-i)*.16
+   digit(base,[.144,.16,.146,.112][i],i===3?.019:.022,false)
+  }
+  const thumb=group(fist,-k*.064,-.045,.02)
+  orb(thumb,ivory,0,0,0,.045,.063,.039)
+  digit(thumb,.125,.029,true)
+  return (time,aspect,target)=>{
+   const ease=T.MathUtils.smoothstep
+   const reach=ease(time,0,.24)-ease(time,.29,.68)
+   const curl=ease(time,.14,.32)-ease(time,.43,.65)
+   const lift=ease(time,.27,.43)-ease(time,.43,.64)
+   const scale=Math.min(.78,aspect*.88)
+   const depth=.8+.24*reach
+   const x=k*Math.min(.36,aspect*.263)
+   fist.scale.setScalar(scale)
+   fist.position.set(x*(1-reach)+target.x*depth*reach,-.262*(1-reach)+(target.y*depth-.06*scale)*reach+.095*lift,-depth)
+   fist.rotation.set(-.53-.56*reach+.52*lift,-k*(.48+.36*lift),k*(.36-.18*reach+.35*lift))
+   thumb.rotation.z=k*(1.08-.76*curl)
+   for(const {pivot,thumb} of joints)pivot.rotation.x=thumb?.22+.57*curl:.12+1.06*curl
+  }
+ }
  const gloves=[-1,1].map(k=>{
   const fist=group(overlay)
+  if(dinner)return {fist,k,time:1,target:new T.Vector2(),pose:openHand(fist,k)}
   orb(fist,red,0,.025,0,.127,.135,.135)
   orb(fist,berry,-k*.09,-.005,.051,.063,.086,.076)
   rod(fist,berry,0,-.109,.066,.096,.113)
@@ -174,6 +217,7 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
   rod(fist,'#b9643d',0,-.31,.097,.081,.306)
   return {fist,k,time:1}
  })
+ if(dinner)overlay.add(new T.HemisphereLight(0xe6f4ff,0xc2d7ff,1.25))
  overlay.add(new T.HemisphereLight(0xfff4cd,0xff8067,1.65))
  light(overlay,0xfff0ca,1.41,-.43,.6,.24)
  let entered=false,feedbackTimer
@@ -189,9 +233,13 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
  }
  function local(){return camera.position.clone().sub(p.position)}
  function punch(index,aim){
-  if(!entered||hits===10||question.open||gloves[index].time<.33)return
-  sound();gloves[index].time=0;tone(199,.148,.19,38,'triangle')
+  if(!entered||hits===10||question.open||gloves[index].time<(dinner?.65:.33))return
+  sound();gloves[index].time=0;tone(dinner?320:199,.148,dinner?.07:.19,dinner?190:38,'triangle')
   const origin=local(),dir=aim||camera.getWorldDirection(new T.Vector3())
+  if(dinner){
+   const ray=dir.clone().applyQuaternion(camera.quaternion.clone().invert())
+   gloves[index].target.set(-ray.x/ray.z,-ray.y/ray.z)
+  }
   let hit,best=Infinity
   for(const a of [...parts,...dishes,...balls]){
    const v=new T.Vector3().copy(a.body.position).sub(origin),distance=v.length(),along=v.dot(dir)
@@ -216,14 +264,9 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
    if(hits===10)release()
   }
   if(hit.kind){
-   const pos=hit.body.position
-   for(const dish of dishes){
-    const v=dish.body.position.vsub(pos)
-    if(dish!==hit&&v.length()>.39)continue
-    const scale=dish.body.mass*(dish===hit?1:.65)
-    dish.body.applyImpulse(vec((dir.x*3+v.x*11+(index?.72:-.72))*scale,(2.4+Math.random())*scale,(dir.z*2.55+v.z*11)*scale),vec(.038,.044,.025))
-   }
-   tone(hit.kind==='glass'?1150:590,.38,.32,318)
+   // Wait for the fingers to close before the food slips out of the hand.
+   gloves[index].grab={hit,dir}
+   return
   }
   const s=hit.doll?(hit.doll.alien?1:.28):.064
   if(!hit.kind)hit.body.applyImpulse(vec((dir.x*13+(index?2:-2))*s,(6+dir.y*5)*s,dir.z*14*s),vec(0,.136,.098))
@@ -264,6 +307,18 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
    if(a.high)for(const axis of ['x','y','z'])b.force[axis]+=(a.home[axis]-b.position[axis])*.44
   }
  })
+ function fumble({hit,dir},side){
+  const pos=hit.body.position
+  for(const dish of dishes){
+   const v=dish.body.position.vsub(pos)
+   if(dish!==hit&&v.length()>.39)continue
+   const scale=dish.body.mass*(dish===hit?1:.62)
+   const food=dish===hit&&hit.kind!=='glass'&&hit.kind!=='plate'
+   const speed=food?-1.42:1.85
+   dish.body.applyImpulse(vec((dir.x*speed+v.x*10+side*.88)*scale,(food?3.65:2.4+Math.random())*scale,(dir.z*speed+v.z*10)*scale),vec(.038,.044,.025))
+  }
+  tone(hit.kind==='glass'?1150:590,.38,.32,318)
+ }
  function tap(x,y){
   const ray=new T.Raycaster()
   ray.setFromCamera({x:2*x/innerWidth-1,y:1-2*y/innerHeight},camera)
@@ -316,6 +371,14 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
   eye.aspect=camera.aspect;eye.updateProjectionMatrix()
   for(const g of gloves){
    g.time+=dt
+   if(dinner){
+    g.pose(g.time,eye.aspect,g.target)
+    if(g.grab&&g.time>=.26){
+     fumble(g.grab,g.k)
+     g.grab=null
+    }
+    continue
+   }
    const t=Math.sin(Math.PI*Math.min(1,g.time/.33)),scale=Math.min(.85,eye.aspect*.84)
    g.fist.scale.setScalar(scale)
    g.fist.position.set(g.k*(Math.min(.35,eye.aspect*.276)*(1-t)+.069*t),-.259+.246*t,-.78-.23*t)
@@ -327,6 +390,9 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
   if(!entered)return
   renderer.autoClear=false;renderer.clearDepth();renderer.render(overlay,eye);renderer.autoClear=true
  }
- if(dinner)$('reset-party').onclick=reset
+ if(dinner)$('reset-party').onclick=()=>{
+  for(const g of gloves){g.time=1;g.grab=null}
+  reset()
+ }
  return {update,constrain,draw,tap,punch,reset,hide:()=>show(false),get active(){return entered}}
 }

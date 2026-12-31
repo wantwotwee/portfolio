@@ -1,4 +1,4 @@
-import {createParty} from './new-year-room.js?v=11'
+import {createParty} from './new-year-room.js?v=12'
 import {sunset} from '../games/landscape.js'
 
 const $=id=>document.getElementById(id)
@@ -810,7 +810,7 @@ function arrive(n){
  $('name').textContent=names[n]
  const next=descent[descent.indexOf(n)+1]
  $('down').hidden=next===undefined
- $('down').textContent=next===5?'↓ New Year':next===4?'↓ Games room':next===3?'↓ Portfolio':'↓ Next floor'
+ $('down').textContent=next===5?'↓ For Nastya':next===4?'↓ Games room':next===3?'↓ Portfolio':'↓ Next floor'
  $('choices').hidden=false
  $('hint').textContent=n===5?(touchControls.matches?'Drag joystick to walk · Swipe to aim':'Walk in to box · Drag to aim'):n===4?'Walk to the console · Drag to look':n===3?'Hold ↑ for portfolio · Drag to look':'Hold ↑ to visit · Drag to look'
  history.replaceState(null,'',hashes[n]);tone(880,1.4)
