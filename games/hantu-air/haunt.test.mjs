@@ -25,8 +25,17 @@ for(const hz of [30,60,90]){
  }
  for(const index of [0,1]){
   Object.assign(h,haunting(),{index})
-  wait(3);strike(h,true);strike(h,false)
-  assert.equal(h.stage,'sink')
+  wait(3)
+  const before=h.time
+  strike(h,false)
+  assert.equal(h.hits,0)
+  for(let j=0;j<9;j++)strike(h,true)
+  strike(h,false)
+  assert.equal(h.hits,8)
+  assert.equal(h.time,before)
+  strike(h,true);strike(h,true)
+  wait(.35)
+  assert.equal(h.stage,'release')
   Object.assign(h,haunting(),{index})
   wait(10)
   assert.equal(h.stage,'sink','torch cannot save an idle player')

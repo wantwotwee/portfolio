@@ -1,20 +1,22 @@
 import * as T from './three.js'
-import {center,course,launch,stroke,tick,clamp,markers,readyAt,catchAt} from './river.mjs?v=2'
-import {environment,landmarks,V} from './art.js'
+import {center,course,launch,stroke,tick,clamp,milestones,readyAt,catchAt} from './river.mjs?v=3'
+import {environment,landmarks,V} from './art.js?v=3'
 import {riverSurface} from './water.js'
 import {sampan} from './boat.js?v=2'
-import {haunting,advance,attacking,ready,strike,clue,requiredHits} from './haunt.mjs?v=2'
+import {haunting,advance,attacking,ready,strike,clue,requiredHits,deadline} from './haunt.mjs?v=3'
 import {mist,revenant} from './spirit.js?v=2'
 import {swarm} from './bats.js'
 import {sequence} from './film.js'
 let film,batLit=false,splash,riverGain
+let announced=0,noticeTime=0
 let h=haunting(),swing=null,hitTest=null
 const $=s=>document.querySelector(s),view=$('#view'),menu=$('section'),go=$('#go')
 const mobile=matchMedia('(pointer:coarse)').matches,still=matchMedia('(prefers-reduced-motion: reduce)').matches
 let b=launch(),mode='menu',torch=true,sound=true,audio,noise,clock=0,last=0,request=null,brakeTime=0
 const keys=new Set(),aim={x:.25,y:-.05},target={...aim}
-const controls=mobile?'Swipe down along either arm to row. Hold Brake to slow down. Drag over the river to aim the torch.':'Hold A / D or ← / → to row. Alternate to go straight.\nHold S or ↓ to brake.\nMouse to aim · F for torch · Esc to pause'
-$('#how').textContent=controls+'\nRow between the six pairs of amber lights.'
+const rowingTip='Pull the arms back to move the boat forward.'
+const controls=mobile?rowingTip+' Swipe down along either arm. Hold Brake to slow down. Drag over the river to aim the torch.':'Hold A / D or ← / → to row. Alternate to go straight.\nHold S or ↓ to brake.\nMouse to aim · F for torch · Esc to pause'
+$('#how').textContent=controls
 function wash(volume,duration,freq,delay=0){
  if(!audio||!sound)return
  const src=audio.createBufferSource(),f=audio.createBiquadFilter(),gain=audio.createGain()
@@ -73,7 +75,7 @@ function reset(){
  document.querySelectorAll('.active').forEach(o=>o.classList.remove('active'))
 }
 function start(fresh,intro=false){
- if(fresh){b=launch();h=haunting();swing=null;hitTest=null;batLit=false;if(!torch)toggle();$("#distance").textContent=course+" m to bridge";target.x=.25;target.y=-.05}
+ if(fresh){announced=noticeTime=0;$('#milestone').hidden=true;$('#warning').hidden=true;b=launch();h=haunting();swing=null;hitTest=null;batLit=false;if(!torch)toggle();$("#distance").textContent=course+" m to bridge";target.x=.25;target.y=-.05}
  reset();listen();mode='rowing';menu.hidden=true;$('#hud').hidden=false
  if(intro)cutscene('intro')
  last=performance.now()
@@ -84,10 +86,10 @@ function pause(done=false){
  mode=done?'finish':'pause';menu.hidden=false;$('#hud').hidden=true
  $('#tag').textContent=done?'Field notes 03  /  Complete':'Sungei Api Api  /  Paused'
  $('#copy').textContent=done?'You made it back to the bridge. All three samples are intact.':Math.floor(course-b.d)+' metres to the bridge. The river is waiting.'
- $('#how').textContent=done?b.cleared+' of 6 gates · '+b.strokes+' strokes · '+b.time.toFixed(1)+' seconds · '+h.repelled+' flocks repelled':controls
+ $('#how').textContent=done?Math.floor(b.d)+' m rowed · '+b.strokes+' strokes · '+b.time.toFixed(1)+' seconds · '+h.repelled+' flocks repelled':controls
  if(done&&h.stage==='sink'){
   $('#tag').textContent='Field notes 03  /  Lost in the river'
-  $('#copy').textContent='Hantu Air pulled you under, '+Math.ceil(course-b.d)+' metres from the bridge. ' + (mobile?'Tap':'Click or scroll on')+' her face or hand '+requiredHits+' times. One miss is fatal.'
+  $('#copy').textContent='Hantu Air pulled you under, '+Math.ceil(course-b.d)+' metres from the bridge. ' + (mobile?'Tap':'Click or scroll on')+' her face or hand '+requiredHits+' times. Each miss costs one hit. Beat the timer.'
  }
  go.textContent=done?'Row again':'Resume';$('#again').hidden=done
 }
@@ -132,7 +134,7 @@ function attack(e){
  if(!ready(h)||!hitTest)return
  const hit=hitTest(e.clientX,e.clientY,e.pointerType==='touch')
  strike(h,hit)
- if(!hit){cue();return}
+ if(!hit){wash(.23,.16,310);return}
  if(!swing||swing.impact)swing={start:clock,side:h.side,face:h.stage==='stare',impact:false}
  wash(.28,.16,1200)
 }
@@ -196,14 +198,31 @@ function warning(){
   dive:torch?'Shine the torch on the bats':(mobile?'Switch your torch on':'Press F to light your torch'),
   strike:'The bats knocked you off pace!',
   scatter:'The flock scatters',
-  wake:'Something stirs to your '+(h.side>0?'right':'left')+'…',
+  wake:'Eh... what is that?',
   sink:'Beneath the water…'
- }[h.stage]
+ }[h.stage]??(mobile&&h.stage==='quiet'&&b.strokes<2?rowingTip:'')
  box.hidden=!msg
- box.classList.toggle('clue',attacking(h))
+ box.classList.toggle('clue',attacking(h)||msg===rowingTip)
+ box.classList.toggle('miss',attacking(h)&&h.time-h.lastMiss<.32&&h.lastMiss>=h.lastHit)
  $('#aim').hidden=!torch||attacking(h)
  if(msg&&box.firstChild.textContent!==msg)box.firstChild.textContent=msg
- box.lastChild.style.width=(h.stage==='dive'?Math.min(100,h.light*100/.54):0)+'%'
+ const progress=attacking(h)?1-h.time/deadline(h):h.stage==='dive'?h.light/.54:0
+ box.lastChild.hidden=progress<=0
+ box.lastChild.style.width=clamp(progress*100,0,100)+'%'
+}
+function reward(dt){
+ const panel=$('#milestone')
+ // Save reactions earned during a scare until the river is quiet.
+ if(h.stage!=='quiet'||mode!=='rowing'){panel.hidden=true;return}
+ if(announced<b.milestone){
+  announced=b.milestone
+  const [distance,line]=milestones[announced-1]
+  panel.firstElementChild.textContent=distance+' m reached'
+  panel.lastElementChild.textContent='“'+line+'”'
+  noticeTime=3.2
+ }
+ panel.hidden=noticeTime<=0
+ noticeTime=Math.max(0,noticeTime-dt)
 }
 function cue(){
  if(h.stage==='quiet')return
@@ -285,11 +304,11 @@ async function run(){
   clock+=dt
   if(mode==='rowing'){
    for(let rem=dt;rem>0&&mode==='rowing';rem-=1/90)move(Math.min(rem,1/90))
-   warning()
+   warning();reward(dt)
    $('#zone').textContent=b.d<55?'Api Api bend':b.d<145?'Mangrove channel':'The crossing'
    $('#distance').textContent=Math.ceil(course-b.d)+' m to bridge'
    $('#track i').style.transform='scaleX('+b.d/course+')'
-   $('#count').textContent=b.cleared+' / '+markers.length+' gates'
+   $('#count').textContent=Math.floor(b.d)+' m rowed'
   }
   if(riverGain)riverGain.gain.setTargetAtTime(.54+.10*b.v-.22*h.near,audio.currentTime,.28)
   const {look,grip,side}=h,sink=h.stage==='sink'?Math.min(1,h.time*.7):0

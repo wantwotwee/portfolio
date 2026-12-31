@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {launch,stroke,tick,course,markers,width} from './river.mjs'
+import {launch,stroke,tick,course,milestones,width} from './river.mjs'
 const a=launch()
 assert(stroke(a,-1))
 assert(!stroke(a,1))
@@ -11,15 +11,22 @@ assert(a.v<v*.15)
 for(const hz of [30,60,90]){
  const b=launch()
  for(let i=0;i<140*hz&&!b.done;i++){
-  const next=markers.find(([d])=>d>b.d)
-  const err=(next?next[1]:0)-b.x-b.lateral*.8
+  const err=-b.x-b.lateral*.8
   stroke(b,err<0?-1:1)
   tick(b,1/hz,false)
   assert(Math.abs(b.x)<=width(b.d)-2)
  }
- console.log({hz,d:b.d,time:b.time,gates:b.cleared})
+ console.log({hz,d:b.d,time:b.time,milestones:b.milestone})
  assert.equal(b.d,course)
- assert.equal(b.cleared,markers.length)
+ assert.equal(b.milestone,milestones.length)
+}
+for(const [i,[d]] of milestones.entries()){
+ for(const x of [-6,0,6]){
+  const b=Object.assign(launch(),{x,d:d-.01,v:2,milestone:i})
+  tick(b,.02,false)
+  tick(b,.02,false)
+  assert.equal(b.milestone,i+1)
+ }
 }
 const fresh=launch(),timed=launch()
 for(const boat of [fresh,timed]){

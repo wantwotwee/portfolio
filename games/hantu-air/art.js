@@ -1,5 +1,5 @@
 import * as T from './three.js'
-import {center,width,course,markers} from './river.mjs'
+import {center,width,course} from './river.mjs'
 export const V=(...v)=>new T.Vector3(...v)
 export const group=(p,x=0,y=0,z=0)=>{const g=new T.Group();p.add(g);g.position.set(x,y,z);return g}
 export const basic=(color,opts)=>new T.MeshBasicMaterial({color,...opts})
@@ -137,19 +137,7 @@ export async function environment(scene){
  const flies=new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(glints,3)),
   new T.PointsMaterial({size:.19,color:0xffdb6c,map:halo,transparent:true,blending:T.AdditiveBlending,depthWrite:false}))
  scene.add(flies)
- const amber=basic(0xffcb72),rope=mat(0xd8ac76),red=mat(0xdb4e18)
- const posts=group(scene)
- for(const [d,x] of markers){
-  for(const s of [-1,1]){
-   const a=x+center(d)+s*2.2
-   rod(posts,wood,V(a,-.1,-d),V(a,.87,-d),.071)
-   for(let l=0;l<3;l++)ball(posts,rope,a,.46+l*.055,-d,.084,.044,.084)
-   ball(posts,red,a,.06,-d,.23,.17,.23)
-   box(posts,amber,a,.78,-d,.15,.26,.15)
-   box(posts,wood,a,.93,-d,.24,.055,.24)
-   glow(scene,a,.78,-d+.11,2.25)
-  }
- }
+ const amber=basic(0xffcb72)
  const bridge=group(scene,center(course),0,-course-3)
  const steel=mat(0x405769)
  box(bridge,steel,0,2.6,0,46,.39,3)
@@ -161,7 +149,7 @@ export async function environment(scene){
  }
  for(const i of [4,10])box(bridge,steel,i,4.2,1, .11,3,.11)
  for(const s of [-1,1])box(bridge,steel,7+s*1.9,5.54,0,4,.12,4).rotation.z=-s*.18
- batch(bridge);batch(posts)
+ batch(bridge)
  return t=>{
   for(const [g,d] of sections)g.visible=d+scene.userData.z>-32&&d+scene.userData.z<88
   mist.position.z=-154+scene.userData.z
