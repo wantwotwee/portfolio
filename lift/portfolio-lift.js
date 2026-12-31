@@ -1,4 +1,4 @@
-import {createParty} from './new-year-room.js?v=13'
+import {createParty} from './new-year-room.js?v=14'
 import {sunset} from '../games/landscape.js'
 
 const $=id=>document.getElementById(id)
@@ -6,6 +6,9 @@ const context=$('view').getContext('webgl2') || $('view').getContext('webgl')
 export const ready=import(context?.texStorage2D?'./three.js':'./three-legacy.js').then(startLift)
 
 function startLift(T){
+const standaloneDinner=document.body.hasAttribute('data-dinner')
+let dinner=standaloneDinner
+const liftTitle=document.title
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(55,1,.025,40)
 const renderer=new T.WebGLRenderer({canvas:$('view'),context,antialias:false})
 scene.background=new T.Color(0x151815)
@@ -113,7 +116,7 @@ function openDoors(t){doors.forEach((d,i)=>d.position.x=(i?1:-1)*(.56+1.13*t))}
 openDoors(0)
 camera.position.set(0,1.62,4.28)
 $('ride').hidden=false;document.querySelector('main').hidden=true
-renderer.render(scene,camera)
+if(!standaloneDinner)renderer.render(scene,camera)
 const rooms=[],animate=[]
 const wood='#6f321b', gold='#de9b41',milk='#f8eee0',ink='#111619'
 function room(wall,floor,tint){
@@ -170,6 +173,33 @@ function weave(base,ink,trim){
  }
  },39)
 }
+// Batch the rigid scenery by material, leaving articulated character parts independent.
+function batch(p){
+ if(!renderer.capabilities.isWebGL2&&!context.getExtension("ANGLE_instanced_arrays"))return
+ const sets=new Map()
+ p.updateMatrixWorld(true)
+ const inverse=p.matrixWorld.clone().invert()
+ p.traverse(m=>{
+  if(!m.isMesh||m.material.transparent||m.parent.userData.dynamic||m.userData.dynamic)return
+  const id=m.geometry.uuid+m.material.uuid
+  if(!sets.has(id))sets.set(id,[])
+  sets.get(id).push(m)
+ })
+ for(const list of sets.values()){
+  if(list.length<3)continue
+  const item=list[0],mesh=new T.InstancedMesh(item.geometry,item.material,list.length)
+  list.forEach((m,i)=>{mesh.setMatrixAt(i,inverse.clone().multiply(m.matrixWorld));m.removeFromParent()})
+  p.add(mesh)
+ }
+}
+const hand=group(lobby)
+if(standaloneDinner){
+ // Preserve the floor indices without building the five unused exhibitions.
+ rooms.length=6
+}else{
+ buildExhibitions()
+}
+function buildExhibitions(){
 const walnut=parquet('#85432b'),mahogany='#50251c',brass='#c28946',creamWeave=weave('#fff2cc','#b11d21','#33212a'),ruby=weave('#931822','#f4ba66','#311728'),navy=weave('#173143','#ebac5f','#b33333')
 const mok=room(worn('#645036'),walnut,0xffbd79)
 box(mok,ruby,0,.006,.51,2.65,.01,5.82)
@@ -457,25 +487,6 @@ for(let k of [-1,1]){
  rod(lamp,cool,0,-.115,0,.109,.032)
 }
 light(clinic,0xffeee2,2.3,0,2.51,.622,3.32)
-// Batch the rigid scenery by material, leaving articulated character parts independent.
-function batch(p){
- if(!renderer.capabilities.isWebGL2&&!context.getExtension("ANGLE_instanced_arrays"))return
- const sets=new Map()
- p.updateMatrixWorld(true)
- const inverse=p.matrixWorld.clone().invert()
- p.traverse(m=>{
-  if(!m.isMesh||m.material.transparent||m.parent.userData.dynamic||m.userData.dynamic)return
-  const id=m.geometry.uuid+m.material.uuid
-  if(!sets.has(id))sets.set(id,[])
-  sets.get(id).push(m)
- })
- for(const list of sets.values()){
-  if(list.length<3)continue
-  const item=list[0],mesh=new T.InstancedMesh(item.geometry,item.material,list.length)
-  list.forEach((m,i)=>{mesh.setMatrixAt(i,inverse.clone().multiply(m.matrixWorld));m.removeFromParent()})
-  p.add(mesh)
- }
-}
 batch(mok);batch(clinic)
 const ground=room(concrete,tile,0xffd295)
 box(ground,black,0,1.85,3.9,3.4,1.4,.18)
@@ -653,7 +664,6 @@ box(games,glow('#60f669'),.435,.278,1.366,.059,.014,.018)
 light(games,0xffcfad,1.26,0,1.35,-.48,3.21)
 batch(games)
 
-const hand=group(lobby)
 link(hand,'#283139',[.55,-.69,1],[.085,-.126,.35],.102)
 orb(hand,skin,.063,-.096,.288,.086,.064,.143)
 link(hand,skin,[.012,-.051,.215],[0,0,0],.022)
@@ -664,6 +674,7 @@ for(let j=0;j<3;j++){
  link(hand,skin,[x,-.075,.13+j*.018],[x,-.139,.155+j*.018],.02)
 }
 link(hand,skin,[.014,-.112,.282],[-.051,-.115,.185],.033)
+}
 hand.visible=false
 let audio,volume,on=true
 function sound(){
@@ -682,7 +693,7 @@ function tone(f,d,v=.22,end=f,type='sine'){
  a.connect(g).connect(volume);a.start();a.stop(t+d)
 }
 $('sound').onclick=()=>{sound();if(!volume)return;on=!on;volume.gain.value=on?.32:0;$('sound').setAttribute('aria-pressed',on);$('sound').lastChild.textContent=on?'Sound on':'Muted';tone(640,.24)}
-const dinner=document.body.hasAttribute('data-dinner')
+const partyRooms=new Map()
 let party
 const names=['Mokosh Threads','Unemployed Kittens','Expirius Hair Transplant','Wantwotwee','Games room','Happy New Year Room']
 // Keep room IDs and existing bookmarks stable independently of lift order.
@@ -772,7 +783,7 @@ function render(t){
  camera.rotation.set(pitch-.38*lean-(dinner?0:floor===5?.105*T.MathUtils.smoothstep(camera.position.z,0,2):0),PI+yaw,0)
  $('caption').style.opacity=String(1-T.MathUtils.smoothstep(camera.position.z,-1.48,.18)*(floor===4?1:0))
  if(floor===5)party.update(dt,reduced)
- if(!reduced)animate.forEach(fn=>fn(t/1000))
+ if(!reduced&&!dinner)animate.forEach(fn=>fn(t/1000))
  }
  if(t-lastDraw<(mode==='start'?500:32))return
  if(mode==='ride'||mode==='floor'){
@@ -790,9 +801,13 @@ setInterval(()=>{
  if(floor===3)tone(220,.94,.05,330)
 },980)
 function select(n){
- if(n===5&&!party)party=createParty({T,room,box,rod,orb,group,place,light,texture,sign,shadow,batch,glow,camera,renderer,tone,sound,$,dinner,release})
+ const roomIndex=dinner?6:n
+ if(n===5){
+  if(!partyRooms.has(roomIndex))partyRooms.set(roomIndex,createParty({T,room,box,rod,orb,group,place,light,texture,sign,shadow,batch,glow,camera,renderer,tone,sound,$,dinner,release}))
+  party=partyRooms.get(roomIndex)
+ }
  $('pad').classList.toggle('analog',n===5)
- floor=n;rooms.forEach((r,i)=>r.visible=n===i);lobby.visible=false
+ floor=n;rooms.forEach((r,i)=>r.visible=roomIndex===i);lobby.visible=false
  display.material=word(n===5?'B':n===4?'M':n===3?'G':'▼ 0'+(3-n),'#0f0804','#ff691c',128,42,false)
  display.rotation.y=PI
 }
@@ -900,7 +915,17 @@ $('view').onpointerup=e=>{
 $('view').onlostpointercapture=()=>drag=null
 const arrows={ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'}
 const asKey=e=>arrows[e.key]||e.key.toLowerCase()
-$('return-lift').onclick=()=>dinner?location.assign('/#new-year'):arrive(5)
+// Reuse the current WebGL context when switching rooms, including Back/Forward.
+$('dine').onclick=()=>{
+ $('question').close()
+ history.pushState(null,'','/dinner/')
+ route()
+}
+$('return-lift').onclick=()=>{
+ if(standaloneDinner)return location.assign('/#new-year')
+ if(dinner)return history.back()
+ arrive(5)
+}
 onkeydown=e=>{
  if($('question').open)return
  if(party?.active&&!e.repeat){
@@ -933,6 +958,14 @@ for(const button of buttons){
 onblur=release
 document.addEventListener('visibilitychange',release)
 function route(){
+ dinner=standaloneDinner||location.pathname==='/dinner/'
+ document.body.toggleAttribute('data-dinner',dinner)
+ document.title=dinner?'Wantwotwee — New Year Dinner':liftTitle
+ $('view').setAttribute('aria-label',dinner?'Interactive New Year dinner table':'First-person industrial lift')
+ $('reset-party').hidden=!dinner
+ $('hits').hidden=dinner
+ $('party').firstElementChild.textContent=dinner?'Press J or K to grab':'Press J and K to punch'
+ $('party').lastElementChild.textContent=dinner?'Tap to Grab':'Tap to Punch'
  $('ride').hidden=false;document.querySelector('main').hidden=true
  if(dinner)arrive(5)
  else if(hashes.includes(location.hash))arrive(hashes.indexOf(location.hash))
@@ -940,5 +973,6 @@ function route(){
  else if(mode!=='start')location.reload()
  if(volume&&mode!=='portfolio')volume.gain.value=on?.32:0
 }
+onpopstate=()=>{if(!standaloneDinner&&dinner!==(location.pathname==="/dinner/"))route()}
 onhashchange=route;onpageshow=e=>{if(e.persisted){$('question').close();route()}};route();requestAnimationFrame(render)
 }

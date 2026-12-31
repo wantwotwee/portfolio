@@ -47,8 +47,7 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
   $('hits').textContent=hits+' / 10 hits'
  }
  question.oncancel=e=>e.preventDefault()
- $('again').onclick=()=>{count(0);question.close()}
- $('dine').onclick=()=>location.assign('/dinner/')
+ if(!dinner)$('again').onclick=()=>{count(0);question.close()}
  function part(doll,x,y,z,w,h,d){
   const home=vec(x,y,z)
   const body=new C.Body({mass:1,shape:new C.Box(vec(w/2,h/2,d/2)),position:home.clone(),angularDamping:.72,linearDamping:.32})

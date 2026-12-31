@@ -1,18 +1,18 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,"><title>Wantwotwee — The Portfolio Lift</title><meta name="description" content="Ride the lift through Wan Ariff’s projects, from Mokosh Threads to Unemployed Kittens and Expirius. Explore the illustrated build guides.">
-<link rel="stylesheet" href="lift/style.css?v=13"><script type="module">import("./lift/portfolio-lift.js?v=13").then(module=>module.ready).finally(()=>document.documentElement.classList.remove("loading"))</script><script>document.documentElement.classList.add("loading")</script></head>
+<link rel="stylesheet" href="lift/style.css?v=14"><script type="module">import("./lift/portfolio-lift.js?v=14").then(module=>module.ready).finally(()=>document.documentElement.classList.remove("loading"))</script><script>document.documentElement.classList.add("loading")</script></head>
 <body>
 <dialog id="question" aria-labelledby="satisfied"><h2 id="satisfied">Are you satisfied?</h2>
 <button class="primary" id="dine">Yes</button> <button id="again">No</button></dialog>
 <div id="ride" hidden>
 <canvas id="view" aria-label="First-person industrial lift"></canvas>
 <div class="lens"></div>
-<header><a class="brand" href="./"><svg viewBox="0 0 48 32" width="43" fill="currentColor"><path d="M0 3h9l5 17 6-17h8l6 17 5-17h9l-9 27H29l-5-14-5 14H9z"/></svg>Wantwotwee</a>
-<nav><button id="sound" aria-label="Toggle sound" aria-pressed="true"><i></i><span>Sound on</span></button><a href="#projects">Portfolio <b>&#8599;</b></a></nav></header>
+<header><a class="brand" href="/"><svg viewBox="0 0 48 32" width="43" fill="currentColor"><path d="M0 3h9l5 17 6-17h8l6 17 5-17h9l-9 27H29l-5-14-5 14H9z"/></svg>Wantwotwee</a>
+<nav><button id="sound" aria-label="Toggle sound" aria-pressed="true"><i></i><span>Sound on</span></button><a href="/#projects">Portfolio <b>&#8599;</b></a></nav></header>
 <div id="target" hidden><span id="feedback" aria-live="polite"></span></div>
 <div id="tools" hidden>
-<button id="return-lift">← Lift</button><span id="hits">0 / 10 hits</span>
+<button id="return-lift">← Lift</button><button id="reset-party" hidden>Reset table</button><span id="hits">0 / 10 hits</span>
 </div>
 <div id="panel">
 <button id="enter" class="primary">Enter <svg width="22" height="20" viewBox="0 0 22 20"><path d="M2 2l8 8-8 8M11 2l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.5"/></svg></button>
@@ -32,7 +32,7 @@
 <button id="skip" hidden>Skip animation →</button>
 </div><div id="status" role="status" hidden></div>
 </div>
-<main><header><a class="brand" href="./">Wantwotwee</a><nav><a href="digitalguides/">Guides</a><a href="./">Ride lift ↗</a></nav></header>
+<main><header><a class="brand" href="/">Wantwotwee</a><nav><a href="digitalguides/">Guides</a><a href="./">Ride lift ↗</a></nav></header>
 <h1>Wan Ariff</h1><p>Creator and business developer behind Wantwotwee.</p>
 <section id="projects" class="section"><h2>Ongoing projects</h2><div class="cards"><a class="card" href="https://mokoshthreads.com/"><img src="assets/workbench/mokosh-threads.webp" width="520" height="398" loading="lazy" alt=""><div><small>E-commerce</small><h3>Mokosh Threads&nbsp;<span aria-hidden="true">↗</span></h3><p>Slavic textiles, handcrafted accessories and vintage watches.</p></div></a><a class="card" href="https://unemployedkittens.com/"><img src="assets/workbench/unemployed-kittens.webp" width="520" height="398" loading="lazy" alt=""><div><small>AI automation</small><h3>Unemployed Kittens&nbsp;<span aria-hidden="true">↗</span></h3><p>An n8n-assisted project for finding and negotiating deals.</p></div></a><a class="card" href="https://expiriushairtransplant.com/"><img src="assets/workbench/expirius.webp" width="520" height="398" loading="lazy" alt=""><div><small>Medical travel</small><h3>Expirius Hair Transplant&nbsp;<span aria-hidden="true">↗</span></h3><p>Coordinates clinics, travel, accommodation and aftercare.</p></div></a><a class="card" href="/games/"><img src="assets/workbench/games-room.webp" width="1040" height="796" loading="lazy" alt=""><div><small>Games</small><h3>Games Room&nbsp;<span aria-hidden="true">↗</span></h3><p>Play original browser games with a keyboard or touch controls.</p></div></a></div></section>
 <section id="guides" class="guide section"><h2>How I built it</h2><a class="button" href="digitalguides/">Browse build guides</a></section>
