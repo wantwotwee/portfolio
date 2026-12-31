@@ -1,4 +1,4 @@
-import {createParty} from './new-year-room.js?v=12'
+import {createParty} from './new-year-room.js?v=13'
 import {sunset} from '../games/landscape.js'
 
 const $=id=>document.getElementById(id)

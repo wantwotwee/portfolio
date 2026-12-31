@@ -65,7 +65,7 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
  }
  function figure(x,alien){
   const size=alien?.69:1,z=1.23
-  const doll={alien,loose:0,shade:shadowPlane(x,z)}
+  const doll={alien,loose:false,shade:shadowPlane(x,z)}
   dolls.push(doll)
   const bone=(u,v,w,h,d)=>part(doll,x+u*size,v*size,z,w*size,h*size,d*size)
   const connect=(a,b,u,v)=>joint(a,b,x+u*size,v*size,z)
@@ -73,6 +73,7 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
   const body=bone(0,1.16,.56,.76,.36)
   doll.body=body
   const head=bone(0,1.861,alien?.84:.54,.604,.51)
+  doll.head=head
   connect(body,head,0,1.55)
   for(const obj of [body,head])obj.node.scale.setScalar(size)
   const torso=body.node,n=head.node
@@ -121,9 +122,12 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
   for(let k of [-1,1]){
    let arm=bone(k*.414,1.215,.227,.526,.322),leg=bone(k*.151,.418,.242,.786,.296)
    if(!alien){
-    leg.body.mass=0
-    leg.body.type=C.Body.STATIC
-    leg.body.updateMassProperties()
+    // Pin only the ankle. The leg can rotate in every direction above the shoe.
+    const home=vec(leg.home.x,.14,z)
+    const foot=new C.Body({position:home.clone()})
+    world.addBody(foot)
+    joint(leg,{body:foot,home},home.x,home.y,home.z)
+    box(p,'#171419',home.x,.086,z-.051,.253,.142,.41)
    }
    connect(body,arm,k*.302,1.426);connect(body,leg,k*.15,.802)
    arm.node.scale.setScalar(size);leg.node.scale.setScalar(size)
@@ -131,7 +135,7 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
    box(arm.node,gold,0,-.21,0,.238,.034,.31)
    orb(arm.node,skin,0,-.319,0,.137,.153,.137)
    box(leg.node,alien?'#542e20':dark,0,0,0,.239,.751,.283)
-   box(leg.node,alien?green:'#171419',0,-.332,-.051,.253,.142,.41)
+   if(alien)box(leg.node,green,0,-.332,-.051,.253,.142,.41)
   }
  }
  function shadowPlane(x,z){
@@ -155,7 +159,7 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
  const pieces=Array.from({length:90},(_,i)=>({node:box(p,pick(i),0,0,0,.046,.014,.094),velocity:new T.Vector3()}))
  function reset(){
   count(0)
-  for(const d of dolls)d.loose=0
+  for(const d of dolls)d.loose=false
   for(const a of [...parts,...dishes,...balls]){
    a.body.position.copy(a.home);a.body.velocity.setZero();a.body.angularVelocity.setZero();a.body.quaternion.set(0,0,0,1)
    a.body.aabbNeedsUpdate=true
@@ -255,11 +259,7 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
   feedbackTimer=setTimeout(()=>$('feedback').textContent='',1150)
   if(!hit)return
   if(hit.doll){
-   if(hit.doll.alien)hit.doll.loose=Infinity
-   else{
-    if(!hit.body.mass)hit=hit.doll.body
-    hit.doll.loose=.84
-   }
+   if(hit.doll.alien)hit.doll.loose=true
    count(hits+1)
    if(hits===10)release()
   }
@@ -268,8 +268,19 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
    gloves[index].grab={hit,dir}
    return
   }
-  const s=hit.doll?(hit.doll.alien?1:.28):.064
-  if(!hit.kind)hit.body.applyImpulse(vec((dir.x*13+(index?2:-2))*s,(6+dir.y*5)*s,dir.z*14*s),vec(0,.136,.098))
+  if(hit.doll&&!hit.doll.alien){
+   // Apply momentum along the aim ray. An off-centre contact also twists the joint.
+   const offset=origin.clone().sub(hit.body.position)
+   offset.addScaledVector(dir,-offset.dot(dir)).clampLength(0,hit.radius*.72)
+   const impulse=vec(dir.x,dir.y,dir.z)
+   hit.body.applyImpulse(impulse.scale(13),vec(offset.x,offset.y,offset.z))
+   // Transfer part of the blow through the upper body.
+   hit.doll.body.body.applyImpulse(impulse.scale(6))
+   hit.doll.head.body.applyImpulse(impulse.scale(7))
+  }else{
+   const s=hit.doll?1:.064
+   hit.body.applyImpulse(vec((dir.x*13+(index?2:-2))*s,(6+dir.y*5)*s,dir.z*14*s),vec(0,.136,.098))
+  }
   tone(hit.doll?116:444,.31,.67,34,'triangle')
   for(let i=0;i<27;i++){
    const piece=pieces[(i+index*30)%pieces.length]
@@ -280,23 +291,11 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
  world.addEventListener('preStep',()=>{
   for(const a of parts){
    const b=a.body
-   if(!b.mass||a.doll.alien&&a.doll.loose>0)continue
-   if(a.doll.loose>0){
-    // Drive the hinged upper body into a deep bow, then ease the spring upright.
-    const t=.84-a.doll.loose
-    const angle=-2.32*(1-T.MathUtils.smoothstep(t,.28,.76))
-    const height=a.home.y-.802
-    const targetY=.802+height*Math.cos(angle)
-    const targetZ=a.home.z+height*Math.sin(angle)
-    b.force.x+=(a.home.x-b.position.x)*240-25*b.velocity.x
-    b.force.y+=(targetY-b.position.y)*240-25*b.velocity.y+9.81
-    b.force.z+=(targetZ-b.position.z)*240-25*b.velocity.z
-    const error=angle-2*Math.atan2(b.quaternion.x,b.quaternion.w)
-    b.torque.x+=8*Math.atan2(Math.sin(error),Math.cos(error))-.75*b.angularVelocity.x
-    continue
-   }
+   if(a.doll.loose)continue
+   const stiffness=a.doll.alien?96:38
+   const damping=a.doll.alien?15:5
    for(const axis of ['x','y','z']){
-    b.force[axis]+=(a.home[axis]-b.position[axis])*96-15*b.velocity[axis]
+    b.force[axis]+=(a.home[axis]-b.position[axis])*stiffness-damping*b.velocity[axis]
     b.torque[axis]-=(b.quaternion[axis]*7*Math.sign(b.quaternion.w)+.73*b.angularVelocity[axis])
    }
    b.force.y+=9.81
@@ -349,7 +348,6 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
   if(question.open)return
   const pos=local()
   if(entered!==(camera.position.z>.1))show(!entered)
-  for(const d of dolls)d.loose=Math.max(0,d.loose-dt)
   for(const a of balls){
    const v=a.body.position.vsub(vec(pos.x,a.body.position.y,pos.z))
    if(v.length()<.53&&v.length()>.001)a.body.velocity.vadd(v.unit().scale(dt*12),a.body.velocity)
