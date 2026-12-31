@@ -1,4 +1,4 @@
-import {createParty} from './party.js'
+import {createParty} from './party.js?v=6'
 import {sunset} from '../games/landscape.js'
 
 const $=id=>document.getElementById(id)
@@ -692,7 +692,16 @@ let mode='start',floor=0,yaw=0,pitch=0,drag=null,active=null,run=0,stride=0,prev
 let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches && !location.hash.startsWith('#floor-')
 $('quiet').hidden=!reduced
 const keys=new Set(),buttons=[...document.querySelectorAll('[data-key]')]
-function highlight(){buttons.forEach(b=>b.classList.toggle('pressed',keys.has(b.dataset.key)))}
+const touchControls=matchMedia('(pointer:coarse)')
+function toggleMode(){return floor===5 && touchControls.matches}
+function highlight(){
+ for(const b of buttons){
+  const pressed=keys.has(b.dataset.key)
+  b.classList.toggle('pressed',pressed)
+  if(toggleMode())b.setAttribute('aria-pressed',String(pressed))
+  else b.removeAttribute('aria-pressed')
+ }
+}
 function release(){keys.clear();highlight()}
 const startZ=-2.35,exitZ=2.25
 function move(dt){
@@ -761,7 +770,7 @@ function select(n){
 function stop(){party?.hide();run++;active=null;release();hand.visible=false;drag=null;$('quiet').hidden=true;$('skip').hidden=$('choices').hidden=$('enter').hidden=$('status').hidden=true}
 function arrive(n){
  if(n<0){history.replaceState(null,'',location.pathname);location.reload();return}
- stop();select(n);openDoors(1);stride=pitch=yaw=0;mode='floor'
+ stop();select(n);highlight();openDoors(1);stride=pitch=yaw=0;mode='floor'
  camera.position.set(0,1.59,-2.35);camera.rotation.set(0,PI,0)
  $('num').textContent=n===5?'Basement':n===4?'Mezzanine · M':n===3?'Ground floor':'Floor 0'+(3-n)
  $('name').textContent=names[n]
@@ -769,7 +778,7 @@ function arrive(n){
  $('down').hidden=next===undefined
  $('down').textContent=next===5?'↓ New Year':next===4?'↓ Games room':next===3?'↓ Portfolio':'↓ Next floor'
  $('choices').hidden=false
- $('hint').textContent=n===5?'Walk in to box · Drag to aim':n===4?'Walk to the console · Drag to look':n===3?'Hold ↑ for portfolio · Drag to look':'Hold ↑ to visit · Drag to look'
+ $('hint').textContent=n===5?(toggleMode()?'Tap an arrow to move · Tap again to stop':'Walk in to box · Drag to aim'):n===4?'Walk to the console · Drag to look':n===3?'Hold ↑ for portfolio · Drag to look':'Hold ↑ to visit · Drag to look'
  history.replaceState(null,'',hashes[n]);tone(880,1.4)
 }
 async function ride(n){
@@ -874,12 +883,22 @@ onkeyup=e=>{keys.delete(asKey(e));highlight()}
 for(const button of buttons){
  const key=button.dataset.key
  button.onpointerdown=e=>{
-  if(mode!=='floor')return
+  if(mode!=='floor'||toggleMode())return
   e.preventDefault();button.setPointerCapture(e.pointerId);keys.add(key);highlight()
  }
- button.onlostpointercapture=button.onpointerup=button.onpointercancel=()=>{keys.delete(key);highlight()}
+ button.onlostpointercapture=button.onpointerup=button.onpointercancel=()=>{if(!toggleMode()){keys.delete(key);highlight()}}
  button.oncontextmenu=e=>e.preventDefault()
- button.onclick=e=>{if(!e.detail&&mode==='floor'){keys.add(key);highlight();setTimeout(()=>{keys.delete(key);highlight()},240)}}
+ button.onclick=e=>{
+  if(mode!=='floor')return
+  if(toggleMode()){
+   const moving=keys.has(key)
+   keys.clear()
+   if(!moving)keys.add(key)
+   highlight()
+  }else if(!e.detail){
+   keys.add(key);highlight();setTimeout(()=>{keys.delete(key);highlight()},240)
+  }
+ }
 }
 onblur=release
 document.addEventListener('visibilitychange',release)

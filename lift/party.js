@@ -52,7 +52,6 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
   const c=new C.PointToPointConstraint(a.body,pivot.vsub(a.home),b.body,pivot.vsub(b.home),140)
   c.collideConnected=false;world.addConstraint(c)
  }
- let face,original
  function figure(x,alien){
   const size=alien?.69:1,z=1.23
   const doll={loose:0,shade:shadowPlane(x,z)}
@@ -85,12 +84,12 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
    for(let i=0;i<3;i++)orb(torso,gold,0,.116-i*.136,-.211,.021,.021,.018)
    box(n,skin,0,0,0,.545,.59,.51)
    box(n,'#412721',0,.289,.013,.576,.133,.528)
-   original=texture(128,128,g=>{
+   const original=texture(128,128,g=>{
     g.fillStyle=skin;g.fillRect(0,0,128,128);g.fillStyle=dark
     for(let i of [32,83]){g.fillRect(i,52,11,15);g.fillRect(i-5,39,22,5)}
     g.lineWidth=6;g.strokeStyle=dark;g.beginPath();g.arc(64,73,23,.3,2.84);g.stroke()
    })
-   face=sign(n,original,0,-.026,-.261,.534,.534)
+   sign(n,original,0,-.026,-.261,.534,.534)
   }
   for(let k of [-1,1]){
    let arm=bone(k*.414,1.215,.227,.526,.322),leg=bone(k*.151,.418,.242,.786,.296)
@@ -252,26 +251,6 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
   if(!entered)return
   renderer.autoClear=false;renderer.clearDepth();renderer.render(overlay,eye);renderer.autoClear=true
  }
- function clearPhoto(){
-  if(face.material!==original){face.material.map.dispose();face.material.dispose();face.material=original}
-  $('photo').value='';$('clear-photo').hidden=true
- }
- $('photo').onchange=async e=>{
-  const file=e.target.files[0];if(!file)return
-  const url=URL.createObjectURL(file)
-  try{
-   const img=new Image();img.src=url;await img.decode()
-   const side=Math.min(img.naturalWidth,img.naturalHeight)
-   clearPhoto()
-   face.material=texture(384,384,g=>g.drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,384,384))
-   $('clear-photo').hidden=false
-  }catch{alert('Choose a photo your browser can display.')}
-  finally{URL.revokeObjectURL(url)}
- }
- $('add-photo').onclick=()=>$('photo').click()
- $('clear-photo').onclick=clearPhoto
  $('reset-party').onclick=reset
- $('jab').onclick=()=>punch(0)
- $('cross').onclick=()=>punch(1)
  return {update,constrain,draw,tap,punch,reset,hide:()=>show(false),get active(){return entered}}
 }
