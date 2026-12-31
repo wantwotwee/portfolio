@@ -1,3 +1,4 @@
+import {createParty} from './party.js'
 import {sunset} from '../games/landscape.js'
 
 const $=id=>document.getElementById(id)
@@ -143,7 +144,7 @@ const shade=texture(64,64,g=>{
 },0,false)
 shade.transparent=true;shade.depthWrite=false
 function shadow(p,x,z,w,d,y=.018){
- const m=place(p,new T.Mesh(new T.PlaneGeometry(w,d),shade),x,y,z);m.rotation.x=-PI/2
+ const m=place(p,new T.Mesh(new T.PlaneGeometry(w,d),shade),x,y,z);m.rotation.x=-PI/2;return m
 }
 function sign(p,mat,x,y,z,w,h){const m=box(p,mat,x,y,z,w,h,.018);m.rotation.y=PI;return m}
 function parquet(base){
@@ -681,10 +682,11 @@ function tone(f,d,v=.22,end=f,type='sine'){
  a.connect(g).connect(volume);a.start();a.stop(t+d)
 }
 $('sound').onclick=()=>{sound();if(!volume)return;on=!on;volume.gain.value=on?.32:0;$('sound').setAttribute('aria-pressed',on);$('sound').lastChild.textContent=on?'Sound on':'Muted';tone(640,.24)}
-const names=['Mokosh Threads','Unemployed Kittens','Expirius Hair Transplant','Wantwotwee','Games room']
+let party
+const names=['Mokosh Threads','Unemployed Kittens','Expirius Hair Transplant','Wantwotwee','Games room','Happy New Year Room']
 // Keep room IDs and existing bookmarks stable independently of lift order.
-const descent=[0,1,2,4,3]
-const hashes=['#floor-3','#floor-2','#floor-1','#floor-0','#floor-b1']
+const descent=[0,1,2,4,3,5]
+const hashes=['#floor-3','#floor-2','#floor-1','#floor-0','#floor-b1','#new-year']
 const urls=[...document.querySelectorAll('.card')].map(a=>a.href)
 let mode='start',floor=0,yaw=0,pitch=0,drag=null,active=null,run=0,stride=0,prev=0
 let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches && !location.hash.startsWith('#floor-')
@@ -704,7 +706,9 @@ function move(dt){
  if(Math.abs(pos.x)<=limit(pos.z+dz))pos.z=Math.max(-3,pos.z+dz)
  else if(forward&&!side)pos.x-=Math.sign(pos.x)*step
  if(!reduced){stride+=dt*10;pos.y=1.59+.018*Math.sin(stride)}
- if(floor===4){
+ if(floor===5){
+  party.constrain(pos)
+ }else if(floor===4){
   pos.z=Math.min(pos.z,3.18)
   const approach=T.MathUtils.smoothstep(pos.z,-.65,3.18)
   pos.x=T.MathUtils.clamp(pos.x,-2.55+approach*1.43,2.55-approach*1.43)
@@ -728,8 +732,9 @@ function render(t){
  if(mode==='floor'){
  move(dt)
  const lean=floor===4?T.MathUtils.smoothstep(camera.position.z,-.65,3.18):0
- camera.rotation.set(pitch-.38*lean,PI+yaw,0)
+ camera.rotation.set(pitch-.38*lean-(floor===5?.105*T.MathUtils.smoothstep(camera.position.z,0,2):0),PI+yaw,0)
  $('caption').style.opacity=String(1-T.MathUtils.smoothstep(camera.position.z,-1.48,.18)*(floor===4?1:0))
+ if(floor===5)party.update(dt,reduced)
  if(!reduced)animate.forEach(fn=>fn(t/1000))
  }
  if(t-lastDraw<(mode==='start'?500:32))return
@@ -737,7 +742,7 @@ function render(t){
   slowFrames=t-lastDraw>78?slowFrames+1:0
   if(slowFrames>11&&quality>.7){quality-=.16;resize();slowFrames=0}
  }
- lastDraw=t;renderer.render(scene,camera)
+ lastDraw=t;renderer.render(scene,camera);party?.draw()
 }
 let lastDraw=-1000,slowFrames=0
 setInterval(()=>{
@@ -748,22 +753,23 @@ setInterval(()=>{
  if(floor===3)tone(220,.94,.05,330)
 },980)
 function select(n){
+ if(n===5&&!party)party=createParty({T,room,box,rod,orb,group,place,light,texture,sign,shadow,batch,glow,camera,renderer,tone,sound,$})
  floor=n;rooms.forEach((r,i)=>r.visible=n===i);lobby.visible=false
- display.material=word(n===4?'M':n===3?'G':'▼ 0'+(3-n),'#0f0804','#ff691c',128,42,false)
+ display.material=word(n===5?'B':n===4?'M':n===3?'G':'▼ 0'+(3-n),'#0f0804','#ff691c',128,42,false)
  display.rotation.y=PI
 }
-function stop(){run++;active=null;release();hand.visible=false;drag=null;$('quiet').hidden=true;$('skip').hidden=$('choices').hidden=$('enter').hidden=$('status').hidden=true}
+function stop(){party?.hide();run++;active=null;release();hand.visible=false;drag=null;$('quiet').hidden=true;$('skip').hidden=$('choices').hidden=$('enter').hidden=$('status').hidden=true}
 function arrive(n){
  if(n<0){history.replaceState(null,'',location.pathname);location.reload();return}
  stop();select(n);openDoors(1);stride=pitch=yaw=0;mode='floor'
  camera.position.set(0,1.59,-2.35);camera.rotation.set(0,PI,0)
- $('num').textContent=n===4?'Mezzanine · M':n===3?'Ground floor':'Floor 0'+(3-n)
+ $('num').textContent=n===5?'Basement':n===4?'Mezzanine · M':n===3?'Ground floor':'Floor 0'+(3-n)
  $('name').textContent=names[n]
  const next=descent[descent.indexOf(n)+1]
  $('down').hidden=next===undefined
- $('down').textContent=next===4?'↓ Games room':next===3?'↓ Portfolio':'↓ Next floor'
+ $('down').textContent=next===5?'↓ New Year':next===4?'↓ Games room':next===3?'↓ Portfolio':'↓ Next floor'
  $('choices').hidden=false
- $('hint').textContent=n===4?'Walk to the console · Drag to look':n===3?'Hold ↑ for portfolio · Drag to look':'Hold ↑ to visit · Drag to look'
+ $('hint').textContent=n===5?'Walk in to box · Drag to aim':n===4?'Walk to the console · Drag to look':n===3?'Hold ↑ for portfolio · Drag to look':'Hold ↑ to visit · Drag to look'
  history.replaceState(null,'',hashes[n]);tone(880,1.4)
 }
 async function ride(n){
@@ -845,10 +851,19 @@ $('view').onpointermove=e=>{
  yaw=(drag[2]+(e.clientX-drag[0])*.006)%(2*PI)
  pitch=T.MathUtils.clamp(drag[3]+(e.clientY-drag[1])*.005,-1.33,1.33)
 }
+$('view').onpointerup=e=>{
+ if(party?.active&&drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<6)party.tap(e.clientX,e.clientY)
+}
 $('view').onlostpointercapture=()=>drag=null
 const arrows={ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'}
 const asKey=e=>arrows[e.key]||e.key.toLowerCase()
+$('return-lift').onclick=()=>arrive(5)
 onkeydown=e=>{
+ if(party?.active&&!e.repeat){
+  if(e.code==='KeyJ'||e.code==='KeyK')party.punch(e.code==='KeyJ'?0:1)
+  if(e.code==='KeyR')party.reset()
+  if(e.code==='Escape')arrive(5)
+ }
  if(e.altKey||e.ctrlKey||e.metaKey)return
  if(mode==='start'&&e.key==='Enter'&&!e.target.closest('button,a'))$('enter').click()
  if(mode==='floor'&&['w','a','s','d'].includes(asKey(e))){

@@ -28,3 +28,15 @@ kbd{position:absolute;right:4px;bottom:1px;font:11px Plex;color:#ff976a}
 #caption{grid-area:1/1/2/3}#name{font-size:clamp(20px,6vw,29px)}#pad{--key:clamp(42px,12vw,54px)}#floors button{height:clamp(40px,12vw,52px);min-width:33vw}
 }
 @media(max-height:520px){header{padding:8px 3vw}#choices{padding:20px 2vw 12px;grid-template-columns:1fr 1.7fr 1fr}#name{font-size:18px}#hint{font-size:9px}#pad{--key:39px}#floors button{height:34px;font-size:10px}#enter{height:46px;width:172px;font-size:18px}}
+#tools{position:absolute;top:clamp(72px,10vw,150px);display:flex;gap:5px;justify-content:center;width:100%;flex-wrap:wrap;pointer-events:none}
+#tools button{height:36px;font-size:12px;padding:0 11px}
+#party{grid-column:3;justify-self:end;display:grid;gap:8px}
+#party button{background:#a51a24;border:1px solid #ffd797;color:#fff4cf;position:relative;touch-action:manipulation;user-select:none}
+#party button:active{background:#f54d38}
+#party kbd{color:white}
+#target{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:10px;height:10px;border-radius:50%;border:2px solid white;box-shadow:0 0 3px black;pointer-events:none}
+@media(max-width:720px) and (orientation:portrait){#party{grid-column:2}#party button{height:46px}#tools button{font-size:10px;padding:0 7px}}
+@media(max-height:520px){#tools{top:8px}#tools button{font-size:10px;padding:0 6px}#party button{height:36px}}
+#feedback{position:absolute;top:20px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#fff;font:12px Plex;text-shadow:0 2px 3px black;background:#100907b8;border-radius:4px;padding:6px 9px}
+#feedback:empty{display:none}
+@media(max-height:520px){#tools{top:55px}}
