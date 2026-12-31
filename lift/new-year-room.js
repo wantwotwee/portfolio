@@ -210,7 +210,7 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
    if(hit.doll.alien)hit.doll.loose=Infinity
    else{
     if(!hit.body.mass)hit=hit.doll.body
-    hit.doll.loose=.3
+    hit.doll.loose=.84
    }
    count(hits+1)
    if(hits===10)release()
@@ -225,7 +225,7 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
    }
    tone(hit.kind==='glass'?1150:590,.38,.32,318)
   }
-  const s=hit.doll?(hit.doll.alien?1:.44):.064
+  const s=hit.doll?(hit.doll.alien?1:.28):.064
   if(!hit.kind)hit.body.applyImpulse(vec((dir.x*13+(index?2:-2))*s,(6+dir.y*5)*s,dir.z*14*s),vec(0,.136,.098))
   tone(hit.doll?116:444,.31,.67,34,'triangle')
   for(let i=0;i<27;i++){
@@ -237,7 +237,21 @@ export function createParty({T,room,box,rod,orb,group,place,light,texture,sign,s
  world.addEventListener('preStep',()=>{
   for(const a of parts){
    const b=a.body
-   if(!b.mass||a.doll.loose>0)continue
+   if(!b.mass||a.doll.alien&&a.doll.loose>0)continue
+   if(a.doll.loose>0){
+    // Drive the hinged upper body into a deep bow, then ease the spring upright.
+    const t=.84-a.doll.loose
+    const angle=-2.32*(1-T.MathUtils.smoothstep(t,.28,.76))
+    const height=a.home.y-.802
+    const targetY=.802+height*Math.cos(angle)
+    const targetZ=a.home.z+height*Math.sin(angle)
+    b.force.x+=(a.home.x-b.position.x)*240-25*b.velocity.x
+    b.force.y+=(targetY-b.position.y)*240-25*b.velocity.y+9.81
+    b.force.z+=(targetZ-b.position.z)*240-25*b.velocity.z
+    const error=angle-2*Math.atan2(b.quaternion.x,b.quaternion.w)
+    b.torque.x+=8*Math.atan2(Math.sin(error),Math.cos(error))-.75*b.angularVelocity.x
+    continue
+   }
    for(const axis of ['x','y','z']){
     b.force[axis]+=(a.home[axis]-b.position[axis])*96-15*b.velocity[axis]
     b.torque[axis]-=(b.quaternion[axis]*7*Math.sign(b.quaternion.w)+.73*b.angularVelocity[axis])

@@ -1,4 +1,4 @@
-import {createParty} from './new-year-room.js?v=10'
+import {createParty} from './new-year-room.js?v=11'
 import {sunset} from '../games/landscape.js'
 
 const $=id=>document.getElementById(id)
@@ -694,21 +694,48 @@ let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches && !location.
 $('quiet').hidden=!reduced
 const keys=new Set(),buttons=[...document.querySelectorAll('[data-key]')]
 const touchControls=matchMedia('(pointer:coarse)')
-function toggleMode(){return floor===5 && touchControls.matches}
-function highlight(){
- for(const b of buttons){
-  const pressed=keys.has(b.dataset.key)
-  b.classList.toggle('pressed',pressed)
-  if(toggleMode())b.setAttribute('aria-pressed',String(pressed))
-  else b.removeAttribute('aria-pressed')
- }
+const stick=$('stick')
+let stickId=null,stickX=0,stickY=0
+function centerStick(){
+ stickId=null
+ stickX=stickY=0
+ stick.firstElementChild.style.transform=''
+ stick.classList.remove('held')
 }
-function release(){keys.clear();highlight()}
+function steer(e){
+ if(e.pointerId!==stickId)return
+ const rect=stick.getBoundingClientRect(),radius=rect.width*.32
+ const x=e.clientX-rect.left-rect.width/2,y=e.clientY-rect.top-rect.height/2
+ const distance=Math.hypot(x,y),length=Math.max(distance,1)
+ const speed=T.MathUtils.clamp((distance/radius-.1)/.9,0,1)
+ stickX=x/length*speed
+ stickY=-y/length*speed
+ const scale=Math.min(1,radius/length)
+ stick.firstElementChild.style.transform='translate('+x*scale+'px,'+y*scale+'px)'
+}
+stick.onpointerdown=e=>{
+ if(mode!=='floor'||stickId!==null)return
+ e.preventDefault()
+ stickId=e.pointerId
+ stick.setPointerCapture(stickId)
+ stick.classList.add('held')
+ steer(e)
+}
+stick.onpointermove=steer
+stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{
+ if(e.pointerId===stickId)centerStick()
+}
+stick.oncontextmenu=e=>e.preventDefault()
+touchControls.onchange=release
+function highlight(){
+ for(const b of buttons)b.classList.toggle('pressed',keys.has(b.dataset.key))
+}
+function release(){keys.clear();centerStick();highlight()}
 const startZ=-2.35,exitZ=2.25
 function move(dt){
- const side=Number(keys.has('d'))-Number(keys.has('a')),forward=Number(keys.has('w'))-Number(keys.has('s'))
+ const side=stickX+Number(keys.has('d'))-Number(keys.has('a')),forward=stickY+Number(keys.has('w'))-Number(keys.has('s'))
  if(!side&&!forward)return
- const pos=camera.position,step=dt*1.52/Math.hypot(side,forward)
+ const pos=camera.position,step=dt*1.52/Math.max(1,Math.hypot(side,forward))
  const dx=step*(forward*Math.sin(yaw)-side*Math.cos(yaw))
  const dz=step*(forward*Math.cos(yaw)+side*Math.sin(yaw))
  const limit=z=>Math.abs(z)<.52?.89:z<0?1.18:2.55
@@ -764,6 +791,7 @@ setInterval(()=>{
 },980)
 function select(n){
  if(n===5&&!party)party=createParty({T,room,box,rod,orb,group,place,light,texture,sign,shadow,batch,glow,camera,renderer,tone,sound,$,dinner,release})
+ $('pad').classList.toggle('analog',n===5)
  floor=n;rooms.forEach((r,i)=>r.visible=n===i);lobby.visible=false
  display.material=word(n===5?'B':n===4?'M':n===3?'G':'▼ 0'+(3-n),'#0f0804','#ff691c',128,42,false)
  display.rotation.y=PI
@@ -784,7 +812,7 @@ function arrive(n){
  $('down').hidden=next===undefined
  $('down').textContent=next===5?'↓ New Year':next===4?'↓ Games room':next===3?'↓ Portfolio':'↓ Next floor'
  $('choices').hidden=false
- $('hint').textContent=n===5?(toggleMode()?'Tap an arrow to move · Tap again to stop':'Walk in to box · Drag to aim'):n===4?'Walk to the console · Drag to look':n===3?'Hold ↑ for portfolio · Drag to look':'Hold ↑ to visit · Drag to look'
+ $('hint').textContent=n===5?(touchControls.matches?'Drag joystick to walk · Swipe to aim':'Walk in to box · Drag to aim'):n===4?'Walk to the console · Drag to look':n===3?'Hold ↑ for portfolio · Drag to look':'Hold ↑ to visit · Drag to look'
  history.replaceState(null,'',hashes[n]);tone(880,1.4)
 }
 async function ride(n){
@@ -890,19 +918,14 @@ onkeyup=e=>{keys.delete(asKey(e));highlight()}
 for(const button of buttons){
  const key=button.dataset.key
  button.onpointerdown=e=>{
-  if(mode!=='floor'||toggleMode())return
+  if(mode!=='floor')return
   e.preventDefault();button.setPointerCapture(e.pointerId);keys.add(key);highlight()
  }
- button.onlostpointercapture=button.onpointerup=button.onpointercancel=()=>{if(!toggleMode()){keys.delete(key);highlight()}}
+ button.onlostpointercapture=button.onpointerup=button.onpointercancel=()=>{keys.delete(key);highlight()}
  button.oncontextmenu=e=>e.preventDefault()
  button.onclick=e=>{
   if(mode!=='floor')return
-  if(toggleMode()){
-   const moving=keys.has(key)
-   keys.clear()
-   if(!moving)keys.add(key)
-   highlight()
-  }else if(!e.detail){
+  if(!e.detail){
    keys.add(key);highlight();setTimeout(()=>{keys.delete(key);highlight()},240)
   }
  }

@@ -18,8 +18,8 @@ b{font-family:DejaVu Sans,sans-serif}
 #floors{justify-self:end;gap:10px}
 #pad{--key:clamp(48px,4vw,64px);grid-template-columns:repeat(3,var(--key));justify-self:start}
 #pad button{width:var(--key);height:var(--key);padding:0;position:relative;font:24px 'DejaVu Sans',sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:#101516c9;color:#fff}
-#pad button:first-child{grid-column:2}
-#pad button:nth-child(2){grid-column:1}
+#pad button:first-of-type{grid-column:2}
+#pad button:nth-of-type(2){grid-column:1}
 kbd{position:absolute;right:4px;bottom:1px;font:11px Plex;color:#ff976a}
 #pad .pressed,#pad button:active{background:var(--hot);color:#101516}#pad .pressed kbd{color:black}
 @media(pointer:coarse){kbd{display:none}}
@@ -50,3 +50,11 @@ kbd{position:absolute;right:4px;bottom:1px;font:11px Plex;color:#ff976a}
 #question button{min-width:94px;margin:5px}
 #question .primary{background:#ffcf75;box-shadow:none}
 @media(min-aspect-ratio: 4/3){#tools{right:4vw;width:auto}}
+#stick{display:none}
+@media(pointer:coarse){
+ #pad.analog{display:block}
+ #pad.analog button{display:none}
+ #pad.analog #stick{display:grid;place-items:center;width:clamp(94px,30vw,126px);aspect-ratio:1;border-radius:50%;touch-action:none;pointer-events:auto;user-select:none;-webkit-touch-callout:none;border:2px solid #ffdda7ad;background:radial-gradient(circle,#1c120cc9 40%,#f6c87a47 41% 42%,#130f0bbd 44%);box-shadow:inset 0 0 16px #0009,0 2px 10px #0006}
+ #stick span{width:42%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 30%,#fff2cd,#efba69 55%,#9b5b25);box-shadow:0 3px 6px #000b;border:1px solid #ffefcc;pointer-events:none;transition:transform .12s}
+ #stick.held span{transition:none}
+}

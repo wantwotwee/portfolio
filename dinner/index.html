@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><base href="/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,"><title>Wantwotwee — New Year Dinner</title><meta name="description" content="Celebrate the New Year with a table full of dishes you can knock around.">
-<link rel="stylesheet" href="lift/style.css?v=10"><script type="module">import("./lift/portfolio-lift.js?v=10").then(module=>module.ready).finally(()=>document.documentElement.classList.remove("loading"))</script><script>document.documentElement.classList.add("loading")</script></head>
+<link rel="stylesheet" href="lift/style.css?v=11"><script type="module">import("./lift/portfolio-lift.js?v=11").then(module=>module.ready).finally(()=>document.documentElement.classList.remove("loading"))</script><script>document.documentElement.classList.add("loading")</script></head>
 <body data-dinner>
 <dialog id="question" aria-labelledby="satisfied"><h2 id="satisfied">Are you satisfied?</h2>
 <button class="primary" id="dine">Yes</button> <button id="again">No</button></dialog>
@@ -20,6 +20,7 @@
 <div id="choices" hidden>
 <div id="caption"><small id="num"></small><h1 id="name"></h1><small id="hint">Hold ↑ to visit · Drag to look</small></div>
 <div id="pad" role="group" aria-label="Movement">
+<div id="stick" aria-label="Drag to move" role="group"><span></span></div>
 <button data-key="w" aria-label="Move forward W">↑<kbd>W</kbd></button>
 <button data-key="a" aria-label="Move left A">←<kbd>A</kbd></button>
 <button data-key="s" aria-label="Move backward S">↓<kbd>S</kbd></button>
