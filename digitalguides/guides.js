@@ -32,17 +32,17 @@ window.DIGITAL_GUIDES = [
   },
   {
     id: "website-creator",
-    title: "Build Your First Website",
+    title: "Build Your Elevator-Style Portfolio Website",
     categories: ["Tech"],
     image: "assets/travel-guide.webp",
     imageAlt: "Notebook and compass on a desk",
-    summary: "Go from a blank page to a live website you can update yourself.",
+    summary: "Create an interactive elevator-style portfolio like Wantwotwee.com, with free hosting. All you need is a minimum subscription plan for Codex or Claude.",
     includes: [
-      "Choose a website platform and hosting that fit your budget.",
-      "Build a landing page and make the design your own.",
-      "Connect your domain and enable HTTPS."
+      "Build your elevator-style portfolio with Codex, with an introduction to Skills.",
+      "Add your projects, room designs and interactive animations.",
+      "Publish your portfolio with free hosting."
     ],
-    call: "Tell me what you want to build. I’ll answer your questions and show you how I put together a landing page.",
+    call: "Bring your portfolio idea. I’ll answer your questions and show you how I built the elevator experience on Wantwotwee.com.",
     published: "2026-07-10",
     featured: 2
   },
