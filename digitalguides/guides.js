@@ -61,5 +61,21 @@ window.DIGITAL_GUIDES = [
     call: "Bring an idea for an image. I’ll show you how I choose a model and adjust the settings for the look you want.",
     published: "2026-07-05",
     featured: 3
+  },
+  {
+    id: "playable-website",
+    title: "Build a Playable Website",
+    categories: ["Tech"],
+    image: "assets/playable-website.webp",
+    imageAlt: "Pixel-art character on a branching village path beside a glowing treasure chest",
+    summary: "Turn your website into a world visitors can explore. Let them walk a character around a map, interact with objects and discover your pages as they play. Requires the minimum subscription plan for either Codex or Claude.",
+    includes: [
+      "Use Skills in Codex or Claude to generate an explorable map and set up movement for a playable sprite.",
+      "Turn doors, signs and objects into interactions that take visitors to different parts of your website.",
+      "Publish your playable website for free with GitHub Pages."
+    ],
+    call: "Bring an idea for your world. I’ll show you how I turn a map, a character and interactive objects into a website people can explore.",
+    published: "2027-01-02",
+    featured: 4
   }
 ];
